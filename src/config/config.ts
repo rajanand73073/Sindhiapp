@@ -1,0 +1,20 @@
+const config = {
+  PORT: process.env.PORT,
+  DATABASE_NAME: process.env.DATABASE_NAME,
+  DATABASE_USER: process.env.DATABASE_USER,
+  DATABASE_PASSWORD: process.env.DATABASE_PASSWORD,
+  DATABASE_HOST: process.env.DATABASE_HOST,
+  DATABASE_PORT: Number(process.env.DATABASE_PORT),
+  JWT_SECRET: process.env.JWT_SECRET,
+  SUPER_ADMIN_NAME: process.env.SUPER_ADMIN_NAME,
+  SUPER_ADMIN_EMAIL: process.env.SUPER_ADMIN_EMAIL,
+  SUPER_ADMIN_PASSWORD: process.env.SUPER_ADMIN_PASSWORD,
+  SUPER_ADMIN_USERNAME: process.env.SUPER_ADMIN_USERNAME,
+  SMTP_SERVICE: process.env.SMTP_SERVICE,
+  SMTP_EMAIL: process.env.SMTP_EMAIL,
+  SMTP_PASSWORD: process.env.SMTP_PASSWORD,
+  BASE_URL: process.env.BASE_URL,
+  LOGS_ENABLE: process.env.LOGS_ENABLE,
+  ENVIRONMENT: process.env.ENVIRONMENT,
+};
+export default config;
