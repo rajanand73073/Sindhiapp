@@ -92,8 +92,8 @@ export const verifyOtp = async (request: Request, response: Response) => {
     let domain = await Domain.findOne({
       where: {
         email: requestData.email,
-      },
-      include: [{ model: Media }],
+      }
+      // include: [{ model: Media }],
     });
     if (!domain) {
       return response.status(400).json({
@@ -180,3 +180,4 @@ export const login = async (request: Request, response: Response) => {
     return response.status(500).json({ success: false, error: e.message });
   }
 };
+
