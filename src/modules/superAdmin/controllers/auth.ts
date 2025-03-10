@@ -11,9 +11,6 @@ export const login = async (request: Request, response: Response) => {
     let superAdmin = await SuperAdmin.findOne({
       where: {
         email: requestData.email,
-        status: {
-          [Sequelize.Op.ne]: 'DELETED',
-        },
       },
     });
     if (!superAdmin) {
@@ -40,6 +37,3 @@ export const login = async (request: Request, response: Response) => {
     return response.status(500).json({ success: false, error: e.message });
   }
 };
-
-
-

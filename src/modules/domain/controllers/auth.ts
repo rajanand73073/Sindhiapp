@@ -92,7 +92,7 @@ export const verifyOtp = async (request: Request, response: Response) => {
     let domain = await Domain.findOne({
       where: {
         email: requestData.email,
-      }
+      },
       // include: [{ model: Media }],
     });
     if (!domain) {
@@ -181,3 +181,23 @@ export const login = async (request: Request, response: Response) => {
   }
 };
 
+export const domainDetail = async (request: Request, response: Response) => {
+  try {
+    const { domainId } = request.params;
+    let domain = await Domain.findByPk(domainId);
+
+    if (!domain) {
+      return response
+        .status(400)
+        .json({ success: false, error: 'Domain does not exist' });
+    }
+
+    domain = domain.toJSON();
+    delete domain.password;
+
+    return response.status(200).json({ success: true, data: { domain } });
+  } catch (e) {
+    console.log(e);
+    return response.status(500).json({ success: false, error: e.message });
+  }
+};

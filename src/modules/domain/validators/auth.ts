@@ -20,3 +20,7 @@ export const login = {
   email: Joi.string().required(),
   password: Joi.string().required(),
 };
+
+export const domainParams = {
+  domainId: Joi.string().uuid().required(),
+};

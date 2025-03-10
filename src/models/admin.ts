@@ -25,7 +25,6 @@ class Admin extends Model<AdminAttributes> {
   public updatedAt: Date;
 }
 
-
 Admin.init(
   {
     id: {
@@ -39,7 +38,7 @@ Admin.init(
     },
     email: {
       type: DataTypes.STRING,
-      // unique: true,
+      unique: true,
       allowNull: false,
     },
     password: {
@@ -49,7 +48,7 @@ Admin.init(
     username: {
       type: DataTypes.STRING,
     },
-    
+
     domainId: {
       type: DataTypes.UUID,
       references: {
@@ -81,6 +80,3 @@ Admin.init(
   },
 );
 export default Admin;
-
-
-

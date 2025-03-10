@@ -22,4 +22,9 @@ authRouter.post(
   controller.login,
 );
 
+authRouter.get(
+  '/:domainId',
+  validateRequestInput(validator.domainParams),
+  controller.domainDetail,
+);
 export default authRouter;

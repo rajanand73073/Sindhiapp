@@ -5,6 +5,7 @@ import SuperAdmin from '../models/superAdmin';
 import passport = require('passport');
 import { Socket } from 'socket.io';
 import Domain from '../models/domain';
+import Admin from '../models/admin';
 
 const opts = {
   jwt: {
@@ -45,6 +46,30 @@ export default {
       'domain',
       new JwtStrategy(opts.jwt, (jwtPayload, done) => {
         Domain.findOne({
+          where: {
+            id: jwtPayload,
+            status: ['ACTIVE'],
+          },
+          attributes: { exclude: ['password'] },
+        })
+          .then((u: any) => {
+            if (u) {
+              u = u.toJSON();
+              u.isSuperAdmin = true;
+              done(null, u);
+            } else done(null, false);
+          })
+          .catch((e) => {
+            console.log(e);
+            done(e, false);
+          });
+      }),
+    );
+
+    passport.use(
+      'admin',
+      new JwtStrategy(opts.jwt, (jwtPayload, done) => {
+        Admin.findOne({
           where: {
             id: jwtPayload,
             status: ['ACTIVE'],

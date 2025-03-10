@@ -1,6 +1,5 @@
 import { DataTypes, Model } from 'sequelize';
 import sequelize from '../services/sequelize';
-import Category from './category';
 
 interface IdiomsAttributes {
   id: string;
@@ -9,21 +8,25 @@ interface IdiomsAttributes {
   usage: string;
   meaningAudioId: string;
   usageAudioId: string;
-  CategoryId: string;
+  status: string;
+  categoryId: string;
+  domainId: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 class Idioms extends Model<IdiomsAttributes> {
-  id: string;
-  idiom: string;
-  meaning: string;
-  usage: string;
-  meaningAudioId: string;
-  usageAudioId: string;
-  CategoryId: string;
-  createdAt: Date;
-  updatedAt: Date;
+  public id: string;
+  public idiom: string;
+  public meaning: string;
+  public usage: string;
+  public meaningAudioId: string;
+  public usageAudioId: string;
+  public status: string;
+  public categoryId: string;
+  public domainId: string;
+  public createdAt: Date;
+  public updatedAt: Date;
 }
 
 Idioms.init(
@@ -31,6 +34,7 @@ Idioms.init(
     id: {
       primaryKey: true,
       type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
     },
     createdAt: {
       type: DataTypes.DATE,
@@ -50,9 +54,11 @@ Idioms.init(
       allowNull: false,
     },
     meaningAudioId: {
-      // Audio file for meaning
-      type: DataTypes.STRING, // Store audio file URL
-      allowNull: false,
+      type: DataTypes.UUID,
+      references: {
+        model: 'medias',
+        key: 'id',
+      },
     },
     usage: {
       type: DataTypes.TEXT,
@@ -64,14 +70,23 @@ Idioms.init(
         model: 'medias',
         key: 'id',
       },
-      allowNull: true,
     },
-    CategoryId: {
-      // Foreign key reference
-      type: DataTypes.STRING,
+    status: {
+      type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED', 'PENDING'),
+      defaultValue: 'PENDING',
+    },
+    categoryId: {
+      type: DataTypes.UUID,
       allowNull: false,
       references: {
-        model: 'category', // Refers to Category model
+        model: 'categories',
+        key: 'id',
+      },
+    },
+    domainId: {
+      type: DataTypes.UUID,
+      references: {
+        model: 'domains',
         key: 'id',
       },
     },

@@ -13,7 +13,7 @@ interface UserAttributes {
   updatedAt: Date;
 }
 
-class Admin extends Model<UserAttributes> {
+class User extends Model<UserAttributes> {
   public id: string;
   public name: string;
   public email: string;
@@ -25,8 +25,7 @@ class Admin extends Model<UserAttributes> {
   public updatedAt: Date;
 }
 
-
-Admin.init(
+User.init(
   {
     id: {
       primaryKey: true,
@@ -39,17 +38,21 @@ Admin.init(
     },
     email: {
       type: DataTypes.STRING,
-      // unique: true,
+      unique: true,
       allowNull: false,
     },
     password: {
       type: DataTypes.STRING,
       allowNull: false,
+      unique: true,
     },
     phone: {
       type: DataTypes.STRING,
     },
-    
+    status: {
+      type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),
+      defaultValue: 'ACTIVE',
+    },
     domainId: {
       type: DataTypes.UUID,
       references: {
@@ -57,30 +60,25 @@ Admin.init(
         key: 'id',
       },
     },
-    status: {
-      type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),
-      defaultValue: 'ACTIVE',
-    },
     createdAt: {
       type: DataTypes.DATE,
+      allowNull: false,
     },
     updatedAt: {
       type: DataTypes.DATE,
+      allowNull: false,
     },
   },
   {
-    tableName: 'admins',
-    modelName: 'admins',
+    tableName: 'users',
+    modelName: 'users',
     timestamps: true,
     sequelize,
     indexes: [
-      { fields: ['status'] },
       { fields: ['createdAt'] },
       { fields: ['updatedAt'] },
+      { fields: ['status'] },
     ],
   },
 );
-export default Admin;
-
-
-
+export default User;

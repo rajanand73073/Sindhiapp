@@ -7,7 +7,7 @@ import multer from '../../../services/multer';
 mediaRouter.post(
   '/add',
   multer.array('files'),
-  passport.authenticate('domain', { session: false }),
+  passport.authenticate('admin', { session: false }),
   mediaController.add,
 );
 

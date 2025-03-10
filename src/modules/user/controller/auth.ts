@@ -5,98 +5,76 @@ const { Op } = Sequelize;
 import * as jwtService from '../../../services/jwt';
 import User from '../../../models/user';
 
-export const userRegister = async (request: Request, response: Response) => {
-  
+export const register = async (request: Request, response: Response) => {
   try {
-    
-      const requestData = request.body;
+    const requestData = request.body;
     let userExists = await User.findOne({
       where: {
         email: requestData.email,
       },
     });
-  
+
     if (userExists) {
       return response.status(400).json({
         success: false,
         error: 'The email address has already been registered',
       });
     }
-  
-    
-    if (requestData.password !== requestData.reenteredpassword) {
-        return response.status(400).json({
-            success: false,
-            error: 'Password Not Matched',
-          });
-    }
-    
+
     requestData.password = bcryptService.hashSync(requestData.password);
 
-
-    const {reenteredpassword,...usertData} = requestData
-    let user = await User.create({ ...usertData });
-    user.status = 'ACTIVE';
-    await user.save()
+    let user = await User.create({ ...requestData });
+    await user.save();
 
     const token = jwtService.encode(user.id);
     user = user.toJSON();
     delete user.password;
-  
+
     return response.status(200).json({
       success: true,
       message: 'Admin Successfully Registered',
-      data:{user,token}
+      data: { user, token },
     });
   } catch (error) {
-    console.log("Error",error);
+    console.log('Error', error);
     return response.status(500).json({ success: false, error: error.message });
   }
 };
 
-export const Login = async (request:Request,response:Response) =>{
-    try {
-        const requestData = request.body;
-    
-        let user = await User.findOne({
-          where: {
-            [Op.or] : [
-            {email: requestData.email,
-            status: {
-              [Sequelize.Op.ne]: 'DELETED',
-            },
-          },
-          {
-             phone: requestData.phone 
-          }
-          ]
-          },
-        });
-        if (!user) {
-          return response
-            .status(400)
-            .json({ success: false, error: 'Email or Phone Number does not exist' });
-        }
-    
-        if (!bcryptService.compareSync(requestData.password, user.password)) {
-          return response
-            .status(400)
-            .json({ success: false, error: 'Incorrect password' });
-        }
-    
-        const token = jwtService.encode(user.id);
-        user = user.toJSON();
-        delete user.password;
-    
-        return response
-          .status(200)
-          .json({ success: true, data: { token, user } });
-      } catch (e) {
-        console.log("Error",e);
-        return response.status(500).json({ success: false, error: e.message });
-      }
-    };
-    
-    
+export const login = async (request: Request, response: Response) => {
+  try {
+    const requestData = request.body;
 
+    let user = await User.findOne({
+      where: {
+        [Op.or]: [
+          requestData.phone ? { phone: requestData.phone } : null,
+          requestData.email ? { email: requestData.email } : null,
+        ].filter(Boolean),
+        status: 'ACTIVE',
+      },
+    });
 
+    if (!user) {
+      return response.status(400).json({
+        success: false,
+        error: 'Email or Phone Number does not exist or account is inactive',
+      });
+    }
+
+    if (!bcryptService.compareSync(requestData.password, user.password)) {
+      return response
+        .status(400)
+        .json({ success: false, error: 'Incorrect password' });
+    }
+
+    const token = jwtService.encode(user.id);
+    user = user.toJSON();
+    delete user.password;
+
+    return response.status(200).json({ success: true, data: { token, user } });
+  } catch (e) {
+    console.log('Error', e);
+    return response.status(500).json({ success: false, error: e.message });
+  }
+};
