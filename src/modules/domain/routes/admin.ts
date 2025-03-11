@@ -32,4 +32,11 @@ adminRouter.post(
   controller.get,
 );
 
+adminRouter.post(
+  '/remove',
+  passport.authenticate('domain', { session: false }),
+  validateRequestInput(validator.remove),
+  controller.remove,
+);
+
 export default adminRouter;

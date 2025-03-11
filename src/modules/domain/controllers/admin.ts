@@ -43,7 +43,6 @@ export const add = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      message: 'Admin Successfully Registered',
       data: { admin, token },
     });
   } catch (e) {
@@ -132,7 +131,6 @@ export const edit = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      message: 'Admin updated successfully',
       data: admin,
     });
   } catch (e) {
@@ -169,9 +167,7 @@ export const remove = async (request: Request, response: Response) => {
 
     await admin.update({ status: 'DELETED' });
 
-    return response
-      .status(200)
-      .json({ success: true, message: 'Admin marked as deleted' });
+    return response.status(200).json({ success: true });
   } catch (e) {
     console.error('Error:', e);
     return response.status(500).json({ success: false, error: e.message });

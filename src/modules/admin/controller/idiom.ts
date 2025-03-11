@@ -4,24 +4,15 @@ import Idiom from '../../../models/idiom';
 
 export const add = async (request: Request, response: Response) => {
   try {
-    const { text, meaning, usage, categoryId, meaningAudioId, usageAudioId } =
-      request.body;
+    const requestData = request.body;
 
-    let idiom = await Idiom.create({
-      idiom: text,
-      meaning,
-      usage,
-      categoryId,
-      meaningAudioId,
-      usageAudioId,
-    });
+    let idiom = await Idiom.create({ ...requestData });
 
     idiom.status = 'ACTIVE';
     await idiom.save();
 
     return response.status(200).json({
       success: true,
-      message: 'Idiom created successfully',
       data: idiom,
     });
   } catch (e) {
@@ -39,10 +30,14 @@ export const list = async (request: Request, response: Response) => {
         },
       },
     });
+    if (!idioms) {
+      return response
+        .status(400)
+        .json({ success: false, error: 'Idioms not Found!' });
+    }
     return response.status(200).json({
       success: true,
-      message: 'Idioms retrieved successfully',
-      idioms,
+      data: idioms,
     });
   } catch (e) {
     console.log(e);
@@ -54,18 +49,24 @@ export const get = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
 
-    let idiom = await Idiom.findByPk(id);
+    let idiom = await Idiom.findOne({
+      where: {
+        id: id,
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
+      },
+    });
 
     if (!idiom) {
       return response
         .status(400)
-        .json({ success: false, message: 'Idiom not found' });
+        .json({ success: false, error: 'Idiom not found' });
     }
 
     return response.status(200).json({
       success: true,
-      message: 'Idiom retrieved successfully',
-      idiom,
+      data: idiom,
     });
   } catch (e) {
     console.log(e);
@@ -75,38 +76,28 @@ export const get = async (request: Request, response: Response) => {
 
 export const edit = async (request: Request, response: Response) => {
   try {
-    const {
-      text,
-      meaning,
-      usage,
-      categoryId,
-      meaningAudioId,
-      usageAudioId,
-      id,
-    } = request.body;
+    const requestData = request.body;
 
-    let idiom = await Idiom.findByPk(id);
+    let idiom = await Idiom.findOne({
+      where: {
+        id: requestData.id,
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
+      },
+    });
 
     if (!idiom) {
       return response
         .status(400)
-        .json({ success: false, message: 'Idiom not found' });
+        .json({ success: false, error: 'Idiom not found' });
     }
 
-    idiom.idiom = text;
-    idiom.meaning = meaning;
-    idiom.usage = usage;
-    idiom.categoryId = categoryId;
-    idiom.meaningAudioId = meaningAudioId;
-    idiom.usageAudioId = usageAudioId;
-
-    idiom.status = 'ACTIVE';
-    await idiom.save();
+    await idiom.update({ ...requestData });
 
     return response.status(200).json({
       success: true,
-      message: 'Idiom updated successfully',
-      idiom,
+      data: idiom,
     });
   } catch (e) {
     console.log(e);
@@ -123,7 +114,7 @@ export const remove = async (request: Request, response: Response) => {
     if (!idiom) {
       return response
         .status(400)
-        .json({ success: false, message: 'Idiom not found' });
+        .json({ success: false, error: 'Idiom not found' });
     }
 
     idiom.status = 'DELETED';
@@ -131,7 +122,6 @@ export const remove = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      message: 'Idiom deleted successfully (soft delete)',
     });
   } catch (e) {
     console.log(e);

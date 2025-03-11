@@ -1,11 +1,5 @@
 import Joi = require('joi');
 
-export const login = {
-  email: Joi.string().required(),
-  password: Joi.string().required(),
-  domainId: Joi.string().uuid().required(),
-};
-
 export const add = {
   name: Joi.string().required(),
   email: Joi.string().required(),
@@ -23,4 +17,8 @@ export const edit = {
 
 export const get = {
   adminId: Joi.string().uuid().required(),
+};
+
+export const remove = {
+  id: Joi.string().uuid().required(),
 };

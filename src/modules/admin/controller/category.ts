@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import Category from '../../../models/category';
 import * as Sequelize from 'sequelize';
+
 export const add = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
@@ -16,7 +17,7 @@ export const add = async (request: Request, response: Response) => {
     if (existingCategory) {
       return response
         .status(400)
-        .json({ success: false, message: 'Category already exists' });
+        .json({ success: false, error: 'Category already exists' });
     }
 
     let category = await Category.create({ ...requestData });
@@ -26,8 +27,7 @@ export const add = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       sucess: true,
-      message: 'Category created successfully',
-      category,
+      data: category,
     });
   } catch (e) {
     console.log(e);
@@ -38,20 +38,26 @@ export const add = async (request: Request, response: Response) => {
 export const edit = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
-    let category = await Category.findByPk(requestData.categoryId);
+    let category = await Category.findOne({
+      where: {
+        id: requestData.id,
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
+      },
+    });
 
     if (!category) {
       return response
         .status(400)
-        .json({ success: false, message: 'Category not found' });
+        .json({ success: false, error: 'Category not found' });
     }
 
     await category.update({ ...requestData });
 
     return response.status(200).json({
       success: true,
-      message: 'Category updated successfully',
-      category,
+      data: category,
     });
   } catch (e) {
     console.log(e);
@@ -61,14 +67,14 @@ export const edit = async (request: Request, response: Response) => {
 
 export const remove = async (request: Request, response: Response) => {
   try {
-    const { categoryId } = request.body;
+    const { id } = request.body;
 
-    let category = await Category.findByPk(categoryId);
+    let category = await Category.findByPk(id);
 
     if (!category) {
       return response
         .status(400)
-        .json({ success: false, message: 'Category not found' });
+        .json({ success: false, error: 'Category not found' });
     }
 
     category.status = 'DELETED';
@@ -76,7 +82,6 @@ export const remove = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      message: 'Category deleted successfully (soft delete)',
     });
   } catch (e) {
     console.log(e);
@@ -93,10 +98,14 @@ export const list = async (request: Request, response: Response) => {
         },
       },
     });
+    if (!categories) {
+      return response
+        .status(400)
+        .json({ sucess: false, error: 'Categories not Found!' });
+    }
     return response.status(200).json({
       success: true,
-      message: 'Categories retrieved successfully',
-      categories,
+      data: categories,
     });
   } catch (e) {
     console.log(e);
@@ -108,18 +117,24 @@ export const get = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
 
-    let category = await Category.findByPk(id);
+    let category = await Category.findOne({
+      where: {
+        id: id,
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
+      },
+    });
 
     if (!category) {
       return response
         .status(400)
-        .json({ success: false, message: 'Category not found' });
+        .json({ success: false, error: 'Category not found' });
     }
 
     return response.status(200).json({
       success: true,
-      message: 'Category retrieved successfully',
-      category,
+      data: category,
     });
   } catch (e) {
     console.log(e);

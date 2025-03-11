@@ -20,7 +20,7 @@ export const add = async (request: Request, response: Response) => {
         type: file.mimetype,
         createdBy: user.id,
         ownerId: user.id,
-        domainId: user.id,
+        domainId: user.domainId,
       });
     }
     const medias = await Media.bulkCreate(data);

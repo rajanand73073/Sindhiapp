@@ -8,18 +8,31 @@ import User from '../../../models/user';
 export const register = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
-    let userExists = await User.findOne({
+
+    let emailExists = await User.findOne({
       where: {
         email: requestData.email,
-        phone: requestData.phone,
-        domainId: requestData.domainId,
+        domainId: { [Sequelize.Op.ne]: requestData.domainId },
       },
     });
 
-    if (userExists) {
+    if (emailExists) {
       return response.status(400).json({
         success: false,
-        error: 'The email address or phone number has already been registered',
+        error: 'The email has already been registered',
+      });
+    }
+
+    let phoneExists = await User.findOne({
+      where: {
+        phone: requestData.phone,
+        domainId: { [Sequelize.Op.ne]: requestData.domainId },
+      },
+    });
+    if (phoneExists) {
+      return response.status(400).json({
+        success: false,
+        error: 'The phone number has already been registered',
       });
     }
 
@@ -34,7 +47,6 @@ export const register = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      message: 'Admin Successfully Registered',
       data: { user, token },
     });
   } catch (error) {
@@ -47,21 +59,29 @@ export const login = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
 
+    if (!requestData.email && !requestData.phone) {
+      return response
+        .status(400)
+        .json({ success: false, error: 'Email or phone number is required' });
+    }
+
     let user = await User.findOne({
       where: {
-        [Op.or]: [
-          requestData.phone ? { phone: requestData.phone } : null,
-          requestData.email ? { email: requestData.email } : null,
-        ].filter(Boolean),
+        [Sequelize.Op.or]: [
+          { email: requestData.email },
+          { phone: requestData.phone },
+        ],
         domainId: requestData.domainId,
-        status: 'ACTIVE',
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
       },
     });
 
     if (!user) {
       return response.status(400).json({
         success: false,
-        error: 'Email or Phone Number does not exist or account is inactive',
+        error: 'User does not exist.',
       });
     }
 
@@ -72,6 +92,8 @@ export const login = async (request: Request, response: Response) => {
     }
 
     const token = jwtService.encode(user.id);
+    user.status = 'ACTIVE'; //after login user changes from status inactive to active
+    await user.save();
     user = user.toJSON();
     delete user.password;
 

@@ -3,16 +3,18 @@ import Joi = require('joi');
 export const add = {
   name: Joi.string().required(),
   description: Joi.string().required(),
+  domainId: Joi.string().required(),
 };
 
 export const edit = {
+  id: Joi.string().uuid().required(),
   name: Joi.string().required(),
   description: Joi.string(),
-  categoryId: Joi.string().uuid().required(),
+  status: Joi.string().valid('ACTIVE', 'INACTIVE').required(),
 };
 
 export const remove = {
-  categoryId: Joi.string().uuid().required(),
+  id: Joi.string().uuid().required(),
 };
 
 export const get = {

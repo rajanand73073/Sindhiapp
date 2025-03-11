@@ -12,12 +12,11 @@ export const list = async (request: Request, response: Response) => {
     if (!idioms) {
       return response.status(400).json({
         success: false,
-        message: 'Idioms not Found',
+        error: 'Idioms not Found',
       });
     }
     return response.status(200).json({
       success: true,
-      message: 'Idioms retrieved successfully',
       idioms,
     });
   } catch (e) {
@@ -30,17 +29,21 @@ export const get = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
 
-    let idiom = await Idiom.findByPk(id);
+    let idiom = await Idiom.findOne({
+      where: {
+        id: id,
+        status: 'ACTIVE',
+      },
+    });
 
     if (!idiom) {
       return response
         .status(400)
-        .json({ success: false, message: 'Idiom not found' });
+        .json({ success: false, error: 'Idiom not found' });
     }
 
     return response.status(200).json({
       success: true,
-      message: 'Idiom retrieved successfully',
       idiom,
     });
   } catch (e) {

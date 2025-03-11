@@ -9,9 +9,13 @@ export const list = async (request: Request, response: Response) => {
         status: 'ACTIVE',
       },
     });
+    if (!categories) {
+      return response
+        .status(400)
+        .json({ success: false, error: 'Categories not Found!' });
+    }
     return response.status(200).json({
       success: true,
-      message: 'Categories retrieved successfully',
       categories,
     });
   } catch (e) {
@@ -24,17 +28,21 @@ export const get = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
 
-    let category = await Category.findByPk(id);
+    let category = await Category.findOne({
+      where: {
+        id: id,
+        status: 'ACTIVE',
+      },
+    });
 
     if (!category) {
       return response
         .status(400)
-        .json({ success: false, message: 'Category not found' });
+        .json({ success: false, error: 'Category not found' });
     }
 
     return response.status(200).json({
       success: true,
-      message: 'Category retrieved successfully',
       category,
     });
   } catch (e) {
