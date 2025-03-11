@@ -45,6 +45,7 @@ Category.init(
         model: 'domains',
         key: 'id',
       },
+      allowNull: false,
     },
 
     createdAt: {

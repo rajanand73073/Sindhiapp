@@ -1,12 +1,17 @@
 import { Request, Response } from 'express';
 import Category from '../../../models/category';
-
+import * as Sequelize from 'sequelize';
 export const add = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
 
     const existingCategory = await Category.findOne({
-      where: { name: requestData.name },
+      where: {
+        name: requestData.name,
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
+      },
     });
     if (existingCategory) {
       return response
@@ -30,7 +35,7 @@ export const add = async (request: Request, response: Response) => {
   }
 };
 
-export const update = async (request: Request, response: Response) => {
+export const edit = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
     let category = await Category.findByPk(requestData.categoryId);
@@ -54,7 +59,7 @@ export const update = async (request: Request, response: Response) => {
   }
 };
 
-export const deleteCategory = async (request: Request, response: Response) => {
+export const remove = async (request: Request, response: Response) => {
   try {
     const { categoryId } = request.body;
 
@@ -79,12 +84,15 @@ export const deleteCategory = async (request: Request, response: Response) => {
   }
 };
 
-export const getAllCategories = async (
-  request: Request,
-  response: Response,
-) => {
+export const list = async (request: Request, response: Response) => {
   try {
-    let categories = await Category.findAll();
+    let categories = await Category.findAll({
+      where: {
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
+      },
+    });
     return response.status(200).json({
       success: true,
       message: 'Categories retrieved successfully',
@@ -96,7 +104,7 @@ export const getAllCategories = async (
   }
 };
 
-export const getCategoryById = async (request: Request, response: Response) => {
+export const get = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
 

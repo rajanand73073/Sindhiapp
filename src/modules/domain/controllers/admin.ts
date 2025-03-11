@@ -1,14 +1,14 @@
 import { Request, Response } from 'express';
 import * as Sequelize from 'sequelize';
-import Admin from '../../../../models/admin';
-const { Op } = Sequelize;
-import * as bcryptService from '../../../../services/bcrypt';
-import * as jwtService from '../../../../services/jwt';
+import Admin from '../../../models/admin';
+import * as bcryptService from '../../../services/bcrypt';
+import * as jwtService from '../../../services/jwt';
 
-export const register = async (request: Request, response: Response) => {
+export const add = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
-    const domainId = (request.user as any).id;
+    const user: any = request.user;
+    const domainId = user.id;
 
     if (!domainId) {
       return response
@@ -20,6 +20,7 @@ export const register = async (request: Request, response: Response) => {
       where: {
         email: requestData.email,
         domainId,
+        status: { [Sequelize.Op.not]: 'DELETED' },
       },
     });
 
@@ -51,48 +52,10 @@ export const register = async (request: Request, response: Response) => {
   }
 };
 
-export const login = async (request: Request, response: Response) => {
+export const list = async (request: Request, response: Response) => {
   try {
-    const requestData = request.body;
-
-    if (!requestData.domainId) {
-      return response
-        .status(400)
-        .json({ success: false, error: 'Unauthorized: No Domain ID' });
-    }
-
-    let admin = await Admin.findOne({
-      where: {
-        email: requestData.email,
-        domainId: requestData.domainId,
-      },
-    });
-    if (!admin) {
-      return response
-        .status(400)
-        .json({ success: false, error: 'Email or Domain does not exist' });
-    }
-
-    if (!bcryptService.compareSync(requestData.password, admin.password)) {
-      return response
-        .status(400)
-        .json({ success: false, error: 'Incorrect password' });
-    }
-
-    const token = jwtService.encode(admin.id);
-    admin = admin.toJSON();
-    delete admin.password;
-
-    return response.status(200).json({ success: true, data: { token, admin } });
-  } catch (e) {
-    console.log(e);
-    return response.status(500).json({ success: false, error: e.message });
-  }
-};
-
-export const admins = async (request: Request, response: Response) => {
-  try {
-    const domainId = (request.user as any).id;
+    const user: any = request.user;
+    const domainId = user.id;
 
     if (!domainId) {
       return response
@@ -100,7 +63,7 @@ export const admins = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Unauthorized: No Domain ID' });
     }
     const admins = await Admin.findAll({
-      where: { domainId, status: { [Op.not]: 'DELETED' } },
+      where: { domainId, status: { [Sequelize.Op.not]: 'DELETED' } },
       attributes: { exclude: ['password'] },
     });
 
@@ -111,30 +74,34 @@ export const admins = async (request: Request, response: Response) => {
   }
 };
 
-export const getAdminById = async (req: Request, res: Response) => {
+export const get = async (request: Request, response: Response) => {
   try {
-    const { adminId } = req.body;
-    const domainId = (req.user as any).id;
+    const { adminId } = request.body;
+    const user: any = request.user;
+    const domainId = user.id;
 
     let admin = await Admin.findOne({
-      where: { id: adminId, domainId },
+      where: { id: adminId, domainId, status: { [Sequelize.Op.not]: 'DELETED' } },
       attributes: { exclude: ['password'] },
     });
 
     if (!admin) {
-      return res.status(400).json({ success: false, error: 'Admin not found' });
+      return response
+        .status(400)
+        .json({ success: false, error: 'Admin not found' });
     }
 
-    return res.status(200).json({ success: true, data: admin });
+    return response.status(200).json({ success: true, data: admin });
   } catch (error) {
     console.error('Error:', error);
-    return res.status(500).json({ success: false, error: error.message });
+    return response.status(500).json({ success: false, error: error.message });
   }
 };
 
-export const update = async (request: Request, response: Response) => {
+export const edit = async (request: Request, response: Response) => {
   try {
-    const domainId = (request.user as any).id;
+    const user: any = request.user;
+    const domainId = user.id;
     const updateData = request.body;
 
     if (!domainId) {
@@ -144,7 +111,11 @@ export const update = async (request: Request, response: Response) => {
     }
 
     let admin = await Admin.findOne({
-      where: { id: updateData.adminId, domainId },
+      where: {
+        id: updateData.adminId,
+        domainId,
+        status: { [Sequelize.Op.not]: 'DELETED' },
+      },
     });
 
     if (!admin) {
@@ -166,10 +137,11 @@ export const update = async (request: Request, response: Response) => {
   }
 };
 
-export const deleteAdmin = async (request: Request, response: Response) => {
+export const remove = async (request: Request, response: Response) => {
   try {
     const { adminId } = request.body;
-    const domainId = (request.user as any).id;
+    const user: any = request.user;
+    const domainId = user.id;
 
     if (!domainId) {
       return response
@@ -177,11 +149,13 @@ export const deleteAdmin = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Unauthorized: No Domain ID' });
     }
 
-    let admin = await Admin.findOne({ where: { id: adminId, domainId } });
+    let admin = await Admin.findOne({
+      where: { id: adminId, domainId, status: { [Sequelize.Op.not]: 'DELETED' } },
+    });
 
     if (!admin) {
       return response
-        .status(404)
+        .status(400)
         .json({ success: false, error: 'Admin not found' });
     }
 

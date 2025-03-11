@@ -7,8 +7,8 @@ interface MediaAttributes {
   url: string;
   createdBy: string;
   ownerId: string;
-  domainId: string;
   status: string;
+  domainId: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,8 +19,8 @@ class Media extends Model<MediaAttributes> {
   public url: string;
   public createdBy: string;
   public ownerId: string;
-  public domainId: string;
   public status: string;
+  public domainId: string;
   public createdAt: Date;
   public updatedAt: Date;
 }
@@ -52,6 +52,7 @@ Media.init(
         model: 'domains',
         key: 'id',
       },
+      allowNull: false,
     },
     status: {
       type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),

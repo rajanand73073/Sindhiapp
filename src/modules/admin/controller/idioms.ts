@@ -1,13 +1,13 @@
 import { Request, Response } from 'express';
 import * as Sequelize from 'sequelize';
-import Idioms from '../../../models/Idioms';
+import Idiom from '../../../models/idiom';
 
 export const add = async (request: Request, response: Response) => {
   try {
     const { text, meaning, usage, categoryId, meaningAudioId, usageAudioId } =
       request.body;
 
-    let idiom = await Idioms.create({
+    let idiom = await Idiom.create({
       idiom: text,
       meaning,
       usage,
@@ -21,16 +21,26 @@ export const add = async (request: Request, response: Response) => {
 
     return response
       .status(200)
-      .json({ success: true, message: 'Idiom created successfully', idiom });
+      .json({
+        success: true,
+        message: 'Idiom created successfully',
+        data: idiom,
+      });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });
   }
 };
 
-export const getAll = async (request: Request, response: Response) => {
+export const list = async (request: Request, response: Response) => {
   try {
-    let idioms = await Idioms.findAll();
+    let idioms = await Idiom.findAll({
+      where: {
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
+      },
+    });
     return response.status(200).json({
       success: true,
       message: 'Idioms retrieved successfully',
@@ -42,11 +52,11 @@ export const getAll = async (request: Request, response: Response) => {
   }
 };
 
-export const getById = async (request: Request, response: Response) => {
+export const get = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
 
-    let idiom = await Idioms.findByPk(id);
+    let idiom = await Idiom.findByPk(id);
 
     if (!idiom) {
       return response
@@ -65,7 +75,7 @@ export const getById = async (request: Request, response: Response) => {
   }
 };
 
-export const update = async (request: Request, response: Response) => {
+export const edit = async (request: Request, response: Response) => {
   try {
     const {
       text,
@@ -77,7 +87,7 @@ export const update = async (request: Request, response: Response) => {
       id,
     } = request.body;
 
-    let idiom = await Idioms.findByPk(id);
+    let idiom = await Idiom.findByPk(id);
 
     if (!idiom) {
       return response
@@ -106,11 +116,11 @@ export const update = async (request: Request, response: Response) => {
   }
 };
 
-export const deleteIdiom = async (request: Request, response: Response) => {
+export const remove = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
 
-    let idiom = await Idioms.findByPk(id);
+    let idiom = await Idiom.findByPk(id);
 
     if (!idiom) {
       return response

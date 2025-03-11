@@ -1,7 +1,7 @@
 import { DataTypes, Model } from 'sequelize';
 import sequelize from '../services/sequelize';
 
-interface IdiomsAttributes {
+interface IdiomAttributes {
   id: string;
   idiom: string;
   meaning: string;
@@ -15,7 +15,7 @@ interface IdiomsAttributes {
   updatedAt: Date;
 }
 
-class Idioms extends Model<IdiomsAttributes> {
+class Idiom extends Model<IdiomAttributes> {
   public id: string;
   public idiom: string;
   public meaning: string;
@@ -29,20 +29,12 @@ class Idioms extends Model<IdiomsAttributes> {
   public updatedAt: Date;
 }
 
-Idioms.init(
+Idiom.init(
   {
     id: {
       primaryKey: true,
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4,
-    },
-    createdAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
-    },
-    updatedAt: {
-      type: DataTypes.DATE,
-      allowNull: false,
     },
 
     idiom: {
@@ -55,6 +47,7 @@ Idioms.init(
     },
     meaningAudioId: {
       type: DataTypes.UUID,
+      allowNull: false,
       references: {
         model: 'medias',
         key: 'id',
@@ -66,14 +59,15 @@ Idioms.init(
     },
     usageAudioId: {
       type: DataTypes.UUID,
+      allowNull: false,
       references: {
         model: 'medias',
         key: 'id',
       },
     },
     status: {
-      type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED', 'PENDING'),
-      defaultValue: 'PENDING',
+      type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),
+      defaultValue: 'ACTIVE',
     },
     categoryId: {
       type: DataTypes.UUID,
@@ -85,10 +79,19 @@ Idioms.init(
     },
     domainId: {
       type: DataTypes.UUID,
+      allowNull: false,
       references: {
         model: 'domains',
         key: 'id',
       },
+    },
+    createdAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
+    },
+    updatedAt: {
+      type: DataTypes.DATE,
+      allowNull: false,
     },
   },
   {
@@ -104,4 +107,4 @@ Idioms.init(
   },
 );
 
-export default Idioms;
+export default Idiom;

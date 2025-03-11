@@ -11,13 +11,15 @@ export const register = async (request: Request, response: Response) => {
     let userExists = await User.findOne({
       where: {
         email: requestData.email,
+        phone: requestData.phone,
+        domainId: requestData.domainId,
       },
     });
 
     if (userExists) {
       return response.status(400).json({
         success: false,
-        error: 'The email address has already been registered',
+        error: 'The email address or phone number has already been registered',
       });
     }
 
@@ -51,6 +53,7 @@ export const login = async (request: Request, response: Response) => {
           requestData.phone ? { phone: requestData.phone } : null,
           requestData.email ? { email: requestData.email } : null,
         ].filter(Boolean),
+        domainId: requestData.domainId,
         status: 'ACTIVE',
       },
     });

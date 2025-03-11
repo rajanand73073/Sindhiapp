@@ -8,35 +8,36 @@ const categoryRouter = Router();
 
 categoryRouter.post(
   '/add',
-  validateRequestInput(validator.create),
+  validateRequestInput(validator.add),
   passport.authenticate('admin', { session: false }),
   controller.add,
 );
 
 categoryRouter.post(
   '/edit',
-  validateRequestInput(validator.update),
+  validateRequestInput(validator.edit),
   passport.authenticate('admin', { session: false }),
-  controller.update,
+  controller.edit,
 );
 
-categoryRouter.get(
+categoryRouter.post(
   '/list',
   passport.authenticate('admin', { session: false }),
-  controller.getAllCategories,
+  controller.list,
 );
 
 categoryRouter.post(
   '/remove',
-  validateRequestInput(validator.deleteCategory),
+  validateRequestInput(validator.remove),
   passport.authenticate('admin', { session: false }),
-  controller.deleteCategory,
+  controller.remove,
 );
 
-categoryRouter.get(
+categoryRouter.post(
   '/get',
+  validateRequestInput(validator.get),
   passport.authenticate('admin', { session: false }),
-  controller.getCategoryById,
+  controller.get,
 );
 
 export default categoryRouter;

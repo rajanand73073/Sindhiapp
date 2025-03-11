@@ -5,10 +5,10 @@ interface UserAttributes {
   id: string;
   name: string;
   email: string;
-  domainId: string;
   password: string;
   phone: string;
   status: string;
+  domainId: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -17,10 +17,10 @@ class User extends Model<UserAttributes> {
   public id: string;
   public name: string;
   public email: string;
-  public domainId: string;
   public password: string;
   public phone: string;
   public status: string;
+  public domainId: string;
   public createdAt: Date;
   public updatedAt: Date;
 }
@@ -48,6 +48,8 @@ User.init(
     },
     phone: {
       type: DataTypes.STRING,
+      allowNull: false,
+      unique: true,
     },
     status: {
       type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),
@@ -59,6 +61,7 @@ User.init(
         model: 'domains',
         key: 'id',
       },
+      allowNull: false,
     },
     createdAt: {
       type: DataTypes.DATE,

@@ -8,35 +8,36 @@ const idiomRouter = Router();
 
 idiomRouter.post(
   '/add',
-  validateRequestInput(validator.create),
+  validateRequestInput(validator.add),
   passport.authenticate('admin', { session: false }),
   controller.add,
 );
 
-idiomRouter.get(
+idiomRouter.post(
   '/list',
   passport.authenticate('admin', { session: false }),
-  controller.getAll,
+  controller.list,
 );
 
-idiomRouter.get(
+idiomRouter.post(
   '/get',
+  validateRequestInput(validator.get),
   passport.authenticate('admin', { session: false }),
-  controller.getById,
+  controller.get,
 );
 
 idiomRouter.post(
   '/edit',
-  validateRequestInput(validator.create),
+  validateRequestInput(validator.edit),
   passport.authenticate('admin', { session: false }),
-  controller.update,
+  controller.edit,
 );
 
 idiomRouter.post(
   '/remove',
-  validateRequestInput(validator.create),
+  validateRequestInput(validator.remove),
   passport.authenticate('admin', { session: false }),
-  controller.add,
+  controller.remove,
 );
 
 export default idiomRouter;
