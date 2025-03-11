@@ -27,7 +27,7 @@ export const add = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       sucess: true,
-      data: category,
+      data: { category },
     });
   } catch (e) {
     console.log(e);
@@ -57,7 +57,7 @@ export const edit = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: category,
+      data: { category },
     });
   } catch (e) {
     console.log(e);
@@ -105,7 +105,7 @@ export const list = async (request: Request, response: Response) => {
     }
     return response.status(200).json({
       success: true,
-      data: categories,
+      data: { categories },
     });
   } catch (e) {
     console.log(e);
@@ -134,7 +134,7 @@ export const get = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: category,
+      data: { category },
     });
   } catch (e) {
     console.log(e);

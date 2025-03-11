@@ -16,7 +16,7 @@ export const list = async (request: Request, response: Response) => {
     }
     return response.status(200).json({
       success: true,
-      categories,
+      data: { categories },
     });
   } catch (e) {
     console.log(e);
@@ -43,7 +43,7 @@ export const get = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      category,
+      data: { category },
     });
   } catch (e) {
     console.log(e);

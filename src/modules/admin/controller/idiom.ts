@@ -13,7 +13,7 @@ export const add = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: idiom,
+      data: { idiom },
     });
   } catch (e) {
     console.log(e);
@@ -37,7 +37,7 @@ export const list = async (request: Request, response: Response) => {
     }
     return response.status(200).json({
       success: true,
-      data: idioms,
+      data: { idioms },
     });
   } catch (e) {
     console.log(e);
@@ -97,7 +97,7 @@ export const edit = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: idiom,
+      data: { idiom },
     });
   } catch (e) {
     console.log(e);

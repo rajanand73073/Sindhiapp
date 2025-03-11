@@ -25,7 +25,7 @@ export const add = async (request: Request, response: Response) => {
     }
     const medias = await Media.bulkCreate(data);
 
-    return response.status(200).json({ success: true, data: medias });
+    return response.status(200).json({ success: true, data: { medias } });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });

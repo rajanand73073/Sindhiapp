@@ -17,7 +17,7 @@ export const list = async (request: Request, response: Response) => {
     }
     return response.status(200).json({
       success: true,
-      idioms,
+      data: { idioms },
     });
   } catch (e) {
     console.log(e);
@@ -44,7 +44,7 @@ export const get = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      idiom,
+      datat: { idiom },
     });
   } catch (e) {
     console.log(e);

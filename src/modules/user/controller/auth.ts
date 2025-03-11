@@ -12,7 +12,7 @@ export const register = async (request: Request, response: Response) => {
     let emailExists = await User.findOne({
       where: {
         email: requestData.email,
-        domainId: { [Sequelize.Op.ne]: requestData.domainId },
+        domainId: requestData.domainId,
       },
     });
 
@@ -26,7 +26,7 @@ export const register = async (request: Request, response: Response) => {
     let phoneExists = await User.findOne({
       where: {
         phone: requestData.phone,
-        domainId: { [Sequelize.Op.ne]: requestData.domainId },
+        domainId: requestData.domainId,
       },
     });
     if (phoneExists) {
@@ -92,7 +92,6 @@ export const login = async (request: Request, response: Response) => {
     }
 
     const token = jwtService.encode(user.id);
-    user.status = 'ACTIVE'; //after login user changes from status inactive to active
     await user.save();
     user = user.toJSON();
     delete user.password;
