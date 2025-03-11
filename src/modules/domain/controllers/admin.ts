@@ -81,7 +81,11 @@ export const get = async (request: Request, response: Response) => {
     const domainId = user.id;
 
     let admin = await Admin.findOne({
-      where: { id: adminId, domainId, status: { [Sequelize.Op.not]: 'DELETED' } },
+      where: {
+        id: adminId,
+        domainId,
+        status: { [Sequelize.Op.not]: 'DELETED' },
+      },
       attributes: { exclude: ['password'] },
     });
 
@@ -150,7 +154,11 @@ export const remove = async (request: Request, response: Response) => {
     }
 
     let admin = await Admin.findOne({
-      where: { id: adminId, domainId, status: { [Sequelize.Op.not]: 'DELETED' } },
+      where: {
+        id: adminId,
+        domainId,
+        status: { [Sequelize.Op.not]: 'DELETED' },
+      },
     });
 
     if (!admin) {

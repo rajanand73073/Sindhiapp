@@ -8,7 +8,7 @@ const adminRouter = Router();
 adminRouter.post(
   '/add',
   passport.authenticate('domain', { session: false }),
-  validateRequestInput(validator.register),
+  validateRequestInput(validator.add),
   controller.add,
 );
 
@@ -21,14 +21,14 @@ adminRouter.post(
 adminRouter.post(
   '/edit',
   passport.authenticate('domain', { session: false }),
-  validateRequestInput(validator.updateAdmin),
+  validateRequestInput(validator.edit),
   controller.edit,
 );
 
 adminRouter.post(
   '/get',
   passport.authenticate('domain', { session: false }),
-  validateRequestInput(validator.getAdmin),
+  validateRequestInput(validator.get),
   controller.get,
 );
 

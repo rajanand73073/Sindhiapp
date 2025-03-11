@@ -19,13 +19,11 @@ export const add = async (request: Request, response: Response) => {
     idiom.status = 'ACTIVE';
     await idiom.save();
 
-    return response
-      .status(200)
-      .json({
-        success: true,
-        message: 'Idiom created successfully',
-        data: idiom,
-      });
+    return response.status(200).json({
+      success: true,
+      message: 'Idiom created successfully',
+      data: idiom,
+    });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });
