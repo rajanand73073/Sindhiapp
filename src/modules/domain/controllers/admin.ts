@@ -26,12 +26,8 @@ export const add = async (request: Request, response: Response) => {
     }
 
     requestData.password = bcryptService.hashSync(requestData.password);
-    
 
-    requestData.status='ACTIVE'
     let admin = await Admin.create({ ...requestData, domainId });
-   
-  
 
     const token = jwtService.encode(admin.id);
     admin = admin.toJSON();
@@ -98,6 +94,21 @@ export const edit = async (request: Request, response: Response) => {
     const domainId = user.id;
     const requestData = request.body;
 
+    let emailExists = await Admin.findOne({
+      where: {
+        email: requestData.email,
+        domainId: { [Sequelize.Op.ne]: domainId },
+        status: { [Sequelize.Op.not]: 'DELETED' },
+      },
+    });
+
+    if (emailExists) {
+      return response.status(400).json({
+        success: false,
+        error: 'The email has already been registered',
+      });
+    }
+
     let admin = await Admin.findOne({
       where: {
         id: requestData.id,
@@ -112,7 +123,12 @@ export const edit = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Admin not found' });
     }
 
+    if (requestData.password) {
+      requestData.password = bcryptService.hashSync(requestData.password);
+    }
+
     await admin.update(requestData);
+    delete admin.password;
 
     return response.status(200).json({
       success: true,
@@ -146,7 +162,7 @@ export const remove = async (request: Request, response: Response) => {
 
     await admin.update({ status: 'DELETED' });
 
-    return response.status(200).json({ success: true });
+    return response.status(200).json({ success: true, data: null });
   } catch (e) {
     console.error('Error:', e);
     return response.status(500).json({ success: false, error: e.message });

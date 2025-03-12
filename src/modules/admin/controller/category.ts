@@ -23,8 +23,7 @@ export const add = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Category already exists' });
     }
 
-    requestData.status = 'ACTIVE';
-    let category = await Category.create(requestData);
+    let category = await Category.create({ ...requestData, domainId });
 
     return response.status(200).json({
       sucess: true,
@@ -115,6 +114,7 @@ export const remove = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
+      data: null,
     });
   } catch (e) {
     console.log(e);

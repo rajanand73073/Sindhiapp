@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import * as Sequelize from 'sequelize';
 import Idiom from '../../../models/idiom';
+import Media from '../../../models/media';
 
 export const list = async (request: Request, response: Response) => {
   try {
@@ -34,6 +35,10 @@ export const get = async (request: Request, response: Response) => {
         status: 'ACTIVE',
         domainId: domainId,
       },
+      include: [
+        { model: Media, as: 'meaningAudio' },
+        { model: Media, as: 'usageAudio' },
+      ],
     });
 
     if (!idiom) {

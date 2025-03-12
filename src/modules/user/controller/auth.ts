@@ -38,7 +38,6 @@ export const register = async (request: Request, response: Response) => {
 
     requestData.password = bcryptService.hashSync(requestData.password);
 
-    requestData.status = 'ACTIVE';
     let user = await User.create(requestData);
 
     const token = jwtService.encode(user.id);

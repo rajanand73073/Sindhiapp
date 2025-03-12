@@ -1,7 +1,7 @@
 import Joi = require('joi');
 
 export const add = {
-  text: Joi.string().required(),
+  idiom: Joi.string().required(),
   meaning: Joi.string().required(),
   usage: Joi.string().required(),
   categoryId: Joi.string().uuid().required(),
@@ -11,7 +11,7 @@ export const add = {
 
 export const edit = {
   id: Joi.string().uuid().required(),
-  text: Joi.string(),
+  idiom: Joi.string(),
   meaning: Joi.string(),
   usage: Joi.string(),
   categoryId: Joi.string().uuid(),

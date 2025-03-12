@@ -142,7 +142,7 @@ export const login = async (request: Request, response: Response) => {
           [Sequelize.Op.ne]: 'DELETED',
         },
       },
-      include: [{ model: Media }],
+      // include: [{ model: Media }],
     });
     if (!domain) {
       return response

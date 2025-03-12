@@ -5,9 +5,26 @@ import Idiom from '../../../models/idiom';
 export const add = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
+    const user: any = request.user;
+    const domainId = user.domainId;
 
-    requestData.status = 'ACTIVE';
-    let idiom = await Idiom.create(requestData);
+    const existingIdiom = await Idiom.findOne({
+      where: {
+        idiom: requestData.idiom,
+        categoryId: requestData.categoryId,
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
+        domainId,
+      },
+    });
+    if (existingIdiom) {
+      return response
+        .status(400)
+        .json({ success: false, error: 'Idiom already exists' });
+    }
+
+    let idiom = await Idiom.create({ ...requestData, domainId });
 
     return response.status(200).json({
       success: true,
@@ -136,6 +153,7 @@ export const remove = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
+      data: null,
     });
   } catch (e) {
     console.log(e);
