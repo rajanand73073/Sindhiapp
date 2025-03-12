@@ -23,10 +23,8 @@ export const add = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Category already exists' });
     }
 
-    let category = await Category.create({ ...requestData });
-
-    category.status = 'ACTIVE';
-    await category.save();
+    requestData.status = 'ACTIVE';
+    let category = await Category.create(requestData);
 
     return response.status(200).json({
       sucess: true,
@@ -60,7 +58,25 @@ export const edit = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Category not found' });
     }
 
-    await category.update({ ...requestData });
+    if (requestData.name) {
+      const existingCategory = await Category.findOne({
+        where: {
+          name: requestData.name,
+          status: {
+            [Sequelize.Op.ne]: 'DELETED',
+          },
+          domainId,
+          id: { [Sequelize.Op.ne]: requestData.id },
+        },
+      });
+      if (existingCategory) {
+        return response
+          .status(400)
+          .json({ success: false, error: 'Category already exists' });
+      }
+    }
+
+    await category.update(requestData);
 
     return response.status(200).json({
       success: true,
@@ -82,6 +98,9 @@ export const remove = async (request: Request, response: Response) => {
       where: {
         id,
         domainId,
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
       },
     });
 
@@ -116,11 +135,6 @@ export const list = async (request: Request, response: Response) => {
         domainId,
       },
     });
-    if (!categories) {
-      return response
-        .status(400)
-        .json({ sucess: false, error: 'Categories not Found!' });
-    }
     return response.status(200).json({
       success: true,
       data: categories,

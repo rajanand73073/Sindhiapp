@@ -2,21 +2,21 @@ import Joi = require('joi');
 
 export const add = {
   name: Joi.string().required(),
-  email: Joi.string().required(),
+  email: Joi.string().email().required(),
   username: Joi.string().required(),
   password: Joi.string().required(),
 };
 
 export const edit = {
+  id: Joi.string().uuid().required(),
   email: Joi.string().email().allow(null),
-  adminId: Joi.string().uuid().required(),
-  password: Joi.string().email().allow(null),
-  username: Joi.string().email().allow(null),
-  name: Joi.string().email().allow(null),
+  password: Joi.string().allow(null),
+  username: Joi.string().allow(null),
+  name: Joi.string().allow(null),
 };
 
 export const get = {
-  adminId: Joi.string().uuid().required(),
+  id: Joi.string().uuid().required(),
 };
 
 export const remove = {

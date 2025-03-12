@@ -38,8 +38,8 @@ export const register = async (request: Request, response: Response) => {
 
     requestData.password = bcryptService.hashSync(requestData.password);
 
-    let user = await User.create({ ...requestData });
-    await user.save();
+    requestData.status = 'ACTIVE';
+    let user = await User.create(requestData);
 
     const token = jwtService.encode(user.id);
     user = user.toJSON();
@@ -59,24 +59,23 @@ export const login = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
 
-    if (!requestData.email && !requestData.phone) {
-      return response
-        .status(400)
-        .json({ success: false, error: 'Email or phone number is required' });
-    }
-
-    let user = await User.findOne({
+    const options: any = {
       where: {
-        [Sequelize.Op.or]: [
-          { email: requestData.email },
-          { phone: requestData.phone },
-        ],
         domainId: requestData.domainId,
         status: {
           [Sequelize.Op.ne]: 'DELETED',
         },
       },
-    });
+    };
+
+    if (requestData.email) {
+      options.where.email = requestData.email;
+    }
+    if (requestData.phone) {
+      options.where.phone = requestData.phone;
+    }
+
+    let user = await User.findOne(options);
 
     if (!user) {
       return response.status(400).json({

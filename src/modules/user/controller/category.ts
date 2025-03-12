@@ -5,18 +5,15 @@ import * as Sequelize from 'sequelize';
 export const list = async (request: Request, response: Response) => {
   try {
     const user: any = request.user;
+    const domainId = user.domainId;
 
     let categories = await Category.findAll({
       where: {
         status: 'ACTIVE',
-        domainId: user.domainId,
+        domainId: domainId,
       },
     });
-    if (!categories) {
-      return response
-        .status(400)
-        .json({ success: false, error: 'Categories not Found!' });
-    }
+
     return response.status(200).json({
       success: true,
       data: categories,

@@ -11,12 +11,7 @@ export const list = async (request: Request, response: Response) => {
         domainId: user.domainId,
       },
     });
-    if (!idioms) {
-      return response.status(400).json({
-        success: false,
-        error: 'Idioms not Found',
-      });
-    }
+
     return response.status(200).json({
       success: true,
       data: idioms,
@@ -31,12 +26,13 @@ export const get = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
     const user: any = request.user;
+    const domainId = user.domainId;
 
     let idiom = await Idiom.findOne({
       where: {
         id: id,
         status: 'ACTIVE',
-        domainId: user.domainId,
+        domainId: domainId,
       },
     });
 

@@ -6,10 +6,8 @@ export const add = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
 
-    let idiom = await Idiom.create({ ...requestData });
-
-    idiom.status = 'ACTIVE';
-    await idiom.save();
+    requestData.status = 'ACTIVE';
+    let idiom = await Idiom.create(requestData);
 
     return response.status(200).json({
       success: true,
@@ -34,11 +32,7 @@ export const list = async (request: Request, response: Response) => {
         domainId,
       },
     });
-    if (!idioms) {
-      return response
-        .status(400)
-        .json({ success: false, error: 'Idioms not Found!' });
-    }
+
     return response.status(200).json({
       success: true,
       data: idioms,
@@ -103,7 +97,7 @@ export const edit = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Idiom not found' });
     }
 
-    await idiom.update({ ...requestData });
+    await idiom.update(requestData);
 
     return response.status(200).json({
       success: true,
@@ -125,6 +119,9 @@ export const remove = async (request: Request, response: Response) => {
       where: {
         id,
         domainId,
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
       },
     });
 

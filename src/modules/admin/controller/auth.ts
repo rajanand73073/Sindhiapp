@@ -9,22 +9,19 @@ export const login = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
 
-    if (!requestData.domainId) {
-      return response
-        .status(400)
-        .json({ success: false, error: 'Unauthorized: No Domain ID' });
-    }
-
     let admin = await Admin.findOne({
       where: {
         email: requestData.email,
         domainId: requestData.domainId,
+        status: {
+          [Sequelize.Op.ne]: 'DELETED',
+        },
       },
     });
     if (!admin) {
       return response
         .status(400)
-        .json({ success: false, error: 'Email or Domain does not exist' });
+        .json({ success: false, error: 'Email does not exist' });
     }
 
     if (!bcryptService.compareSync(requestData.password, admin.password)) {

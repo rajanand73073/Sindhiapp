@@ -7,7 +7,6 @@ export const add = {
   categoryId: Joi.string().uuid().required(),
   meaningAudioId: Joi.string().uuid().required(),
   usageAudioId: Joi.string().uuid().required(),
-  domainId: Joi.string().uuid().required(),
 };
 
 export const edit = {
@@ -15,10 +14,10 @@ export const edit = {
   text: Joi.string(),
   meaning: Joi.string(),
   usage: Joi.string(),
-  categoryId: Joi.string().uuid().required(),
+  categoryId: Joi.string().uuid(),
   meaningAudioId: Joi.string().uuid(),
   usageAudioId: Joi.string().uuid(),
-  status: Joi.string().valid('ACTIVE', 'INACTIVE').required(),
+  status: Joi.string().valid('ACTIVE', 'INACTIVE'),
 };
 
 export const remove = {
