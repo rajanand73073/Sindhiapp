@@ -26,10 +26,12 @@ export const add = async (request: Request, response: Response) => {
     }
 
     requestData.password = bcryptService.hashSync(requestData.password);
+    
 
+    requestData.status='ACTIVE'
     let admin = await Admin.create({ ...requestData, domainId });
-    admin.status = 'ACTIVE';
-    await admin.save();
+   
+  
 
     const token = jwtService.encode(admin.id);
     admin = admin.toJSON();
