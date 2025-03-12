@@ -4,9 +4,12 @@ import * as Sequelize from 'sequelize';
 
 export const list = async (request: Request, response: Response) => {
   try {
+    const user: any = request.user;
+
     let categories = await Category.findAll({
       where: {
         status: 'ACTIVE',
+        domainId: user.domainId,
       },
     });
     if (!categories) {
@@ -16,7 +19,7 @@ export const list = async (request: Request, response: Response) => {
     }
     return response.status(200).json({
       success: true,
-      data: { categories },
+      data: categories,
     });
   } catch (e) {
     console.log(e);
@@ -27,11 +30,13 @@ export const list = async (request: Request, response: Response) => {
 export const get = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
+    const user: any = request.user;
 
     let category = await Category.findOne({
       where: {
         id: id,
         status: 'ACTIVE',
+        domainId: user.domainId,
       },
     });
 
@@ -43,7 +48,7 @@ export const get = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: { category },
+      data: category,
     });
   } catch (e) {
     console.log(e);

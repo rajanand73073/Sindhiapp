@@ -66,7 +66,7 @@ export const list = async (request: Request, response: Response) => {
       attributes: { exclude: ['password'] },
     });
 
-    return response.status(200).json({ success: true, data: { admins } });
+    return response.status(200).json({ success: true, data: admins });
   } catch (e) {
     console.error('Error:', e);
     return response.status(500).json({ success: false, error: e.message });
@@ -94,7 +94,7 @@ export const get = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Admin not found' });
     }
 
-    return response.status(200).json({ success: true, data: { admin } });
+    return response.status(200).json({ success: true, data: admin });
   } catch (error) {
     console.error('Error:', error);
     return response.status(500).json({ success: false, error: error.message });
@@ -131,7 +131,7 @@ export const edit = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: { admin },
+      data: admin,
     });
   } catch (e) {
     console.error('Error:', e);

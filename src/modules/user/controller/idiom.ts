@@ -4,9 +4,11 @@ import Idiom from '../../../models/idiom';
 
 export const list = async (request: Request, response: Response) => {
   try {
+    const user: any = request.user;
     let idioms = await Idiom.findAll({
       where: {
         status: 'ACTIVE',
+        domainId: user.domainId,
       },
     });
     if (!idioms) {
@@ -17,7 +19,7 @@ export const list = async (request: Request, response: Response) => {
     }
     return response.status(200).json({
       success: true,
-      data: { idioms },
+      data: idioms,
     });
   } catch (e) {
     console.log(e);
@@ -28,11 +30,13 @@ export const list = async (request: Request, response: Response) => {
 export const get = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
+    const user: any = request.user;
 
     let idiom = await Idiom.findOne({
       where: {
         id: id,
         status: 'ACTIVE',
+        domainId: user.domainId,
       },
     });
 
@@ -44,7 +48,7 @@ export const get = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      datat: { idiom },
+      datat: idiom,
     });
   } catch (e) {
     console.log(e);

@@ -13,7 +13,7 @@ export const add = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: { idiom },
+      data: idiom,
     });
   } catch (e) {
     console.log(e);
@@ -23,11 +23,15 @@ export const add = async (request: Request, response: Response) => {
 
 export const list = async (request: Request, response: Response) => {
   try {
+    const user: any = request.user;
+    const domainId = user.domainId;
+
     let idioms = await Idiom.findAll({
       where: {
         status: {
           [Sequelize.Op.ne]: 'DELETED',
         },
+        domainId,
       },
     });
     if (!idioms) {
@@ -37,7 +41,7 @@ export const list = async (request: Request, response: Response) => {
     }
     return response.status(200).json({
       success: true,
-      data: { idioms },
+      data: idioms,
     });
   } catch (e) {
     console.log(e);
@@ -48,6 +52,8 @@ export const list = async (request: Request, response: Response) => {
 export const get = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
+    const user: any = request.user;
+    const domainId = user.domainId;
 
     let idiom = await Idiom.findOne({
       where: {
@@ -55,6 +61,7 @@ export const get = async (request: Request, response: Response) => {
         status: {
           [Sequelize.Op.ne]: 'DELETED',
         },
+        domainId,
       },
     });
 
@@ -97,7 +104,7 @@ export const edit = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: { idiom },
+      data: idiom,
     });
   } catch (e) {
     console.log(e);

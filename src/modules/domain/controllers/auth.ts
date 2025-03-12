@@ -195,7 +195,7 @@ export const domainDetail = async (request: Request, response: Response) => {
     domain = domain.toJSON();
     delete domain.password;
 
-    return response.status(200).json({ success: true, data: { domain } });
+    return response.status(200).json({ success: true, data: domain });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });

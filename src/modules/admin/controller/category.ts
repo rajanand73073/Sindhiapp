@@ -27,7 +27,7 @@ export const add = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       sucess: true,
-      data: { category },
+      data: category,
     });
   } catch (e) {
     console.log(e);
@@ -57,7 +57,7 @@ export const edit = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: { category },
+      data: category,
     });
   } catch (e) {
     console.log(e);
@@ -91,11 +91,15 @@ export const remove = async (request: Request, response: Response) => {
 
 export const list = async (request: Request, response: Response) => {
   try {
+    const user: any = request.user;
+    const domainId = user.domainId;
+
     let categories = await Category.findAll({
       where: {
         status: {
           [Sequelize.Op.ne]: 'DELETED',
         },
+        domainId,
       },
     });
     if (!categories) {
@@ -105,7 +109,7 @@ export const list = async (request: Request, response: Response) => {
     }
     return response.status(200).json({
       success: true,
-      data: { categories },
+      data: categories,
     });
   } catch (e) {
     console.log(e);
@@ -116,6 +120,8 @@ export const list = async (request: Request, response: Response) => {
 export const get = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
+    const user: any = request.user;
+    const domainId = user.domainId;
 
     let category = await Category.findOne({
       where: {
@@ -123,6 +129,7 @@ export const get = async (request: Request, response: Response) => {
         status: {
           [Sequelize.Op.ne]: 'DELETED',
         },
+        domainId,
       },
     });
 
@@ -134,7 +141,7 @@ export const get = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: { category },
+      data: category,
     });
   } catch (e) {
     console.log(e);
