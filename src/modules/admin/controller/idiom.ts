@@ -84,6 +84,8 @@ export const get = async (request: Request, response: Response) => {
 export const edit = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
+    const user: any = request.user;
+    const domainId = user.domainId;
 
     let idiom = await Idiom.findOne({
       where: {
@@ -91,6 +93,7 @@ export const edit = async (request: Request, response: Response) => {
         status: {
           [Sequelize.Op.ne]: 'DELETED',
         },
+        domainId,
       },
     });
 
@@ -115,8 +118,15 @@ export const edit = async (request: Request, response: Response) => {
 export const remove = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
+    const user: any = request.user;
+    const domainId = user.domainId;
 
-    let idiom = await Idiom.findByPk(id);
+    let idiom = await Idiom.findOne({
+      where: {
+        id,
+        domainId,
+      },
+    });
 
     if (!idiom) {
       return response

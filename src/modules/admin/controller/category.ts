@@ -5,6 +5,8 @@ import * as Sequelize from 'sequelize';
 export const add = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
+    const user: any = request.user;
+    const domainId = user.domainId;
 
     const existingCategory = await Category.findOne({
       where: {
@@ -12,6 +14,7 @@ export const add = async (request: Request, response: Response) => {
         status: {
           [Sequelize.Op.ne]: 'DELETED',
         },
+        domainId,
       },
     });
     if (existingCategory) {
@@ -38,12 +41,16 @@ export const add = async (request: Request, response: Response) => {
 export const edit = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
+    const user: any = request.user;
+    const domainId = user.domainId;
+
     let category = await Category.findOne({
       where: {
         id: requestData.id,
         status: {
           [Sequelize.Op.ne]: 'DELETED',
         },
+        domainId,
       },
     });
 
@@ -68,8 +75,15 @@ export const edit = async (request: Request, response: Response) => {
 export const remove = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
+    const user: any = request.user;
+    const domainId = user.domainId;
 
-    let category = await Category.findByPk(id);
+    let category = await Category.findOne({
+      where: {
+        id,
+        domainId,
+      },
+    });
 
     if (!category) {
       return response
