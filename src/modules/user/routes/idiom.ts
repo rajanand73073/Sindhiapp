@@ -8,7 +8,7 @@ const idiomRouter = Router();
 
 idiomRouter.post(
   '/list',
-  passport.authenticate('admin', { session: false }),
+  passport.authenticate('user', { session: false }),
   controller.list,
 );
 

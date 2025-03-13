@@ -114,6 +114,25 @@ export const edit = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Idiom not found' });
     }
 
+    if (requestData.idiom) {
+      const existingIdiom = await Idiom.findOne({
+        where: {
+          idiom: requestData.idiom,
+          status: {
+            [Sequelize.Op.ne]: 'DELETED',
+          },
+          domainId,
+          id: { [Sequelize.Op.ne]: requestData.id },
+        },
+      });
+      if (existingIdiom) {
+        return response
+          .status(400)
+          .json({ success: false, error: 'Idiom already exists' });
+      }
+    }
+
+
     await idiom.update(requestData);
 
     return response.status(200).json({

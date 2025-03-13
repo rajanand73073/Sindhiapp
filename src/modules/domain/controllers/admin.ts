@@ -14,7 +14,7 @@ export const add = async (request: Request, response: Response) => {
       where: {
         email: requestData.email,
         domainId,
-        status: { [Sequelize.Op.not]: 'DELETED' },
+        status: { [Sequelize.Op.ne]: 'DELETED' },
       },
     });
 
@@ -49,7 +49,7 @@ export const list = async (request: Request, response: Response) => {
     const domainId = user.id;
 
     const admins = await Admin.findAll({
-      where: { domainId, status: { [Sequelize.Op.not]: 'DELETED' } },
+      where: { domainId, status: { [Sequelize.Op.ne]: 'DELETED' } },
       attributes: { exclude: ['password'] },
     });
 
@@ -70,7 +70,7 @@ export const get = async (request: Request, response: Response) => {
       where: {
         id: id,
         domainId,
-        status: { [Sequelize.Op.not]: 'DELETED' },
+        status: { [Sequelize.Op.ne]: 'DELETED' },
       },
       attributes: { exclude: ['password'] },
     });
@@ -101,7 +101,8 @@ export const edit = async (request: Request, response: Response) => {
         where: {
           email: requestData.email,
           domainId,
-          status: { [Sequelize.Op.not]: 'DELETED' },
+          status: { [Sequelize.Op.ne]: 'DELETED' },
+          id: { [Sequelize.Op.ne]: requestData.id }
         }
       });
   
@@ -147,15 +148,15 @@ export const edit = async (request: Request, response: Response) => {
 
 export const remove = async (request: Request, response: Response) => {
   try {
-    const { adminId } = request.body;
+    const { id } = request.body;
     const user: any = request.user;
     const domainId = user.id;
 
     let admin = await Admin.findOne({
       where: {
-        id: adminId,
+        id: id,
         domainId,
-        status: { [Sequelize.Op.not]: 'DELETED' },
+        status: { [Sequelize.Op.ne]: 'DELETED' },
       },
     });
 

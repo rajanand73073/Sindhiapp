@@ -11,6 +11,10 @@ export const list = async (request: Request, response: Response) => {
         status: 'ACTIVE',
         domainId: user.domainId,
       },
+      include: [
+        { model: Media, as: 'meaningAudio' },
+        { model: Media, as: 'usageAudio' },
+      ],
     });
 
     return response.status(200).json({
