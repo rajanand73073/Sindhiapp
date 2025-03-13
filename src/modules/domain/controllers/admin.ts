@@ -94,20 +94,25 @@ export const edit = async (request: Request, response: Response) => {
     const domainId = user.id;
     const requestData = request.body;
 
-    let emailExists = await Admin.findOne({
-      where: {
-        email: requestData.email,
-        domainId: { [Sequelize.Op.ne]: domainId },
-        status: { [Sequelize.Op.not]: 'DELETED' },
-      },
-    });
 
-    if (emailExists) {
-      return response.status(400).json({
-        success: false,
-        error: 'The email has already been registered',
+
+    if (requestData.email) {
+      let emailExists = await Admin.findOne({
+        where: {
+          email: requestData.email,
+          domainId,
+          status: { [Sequelize.Op.not]: 'DELETED' },
+        }
       });
+  
+      if (emailExists) {
+        return response.status(400).json({
+          success: false,
+          error: 'The email has already been registered',
+        });
+      }
     }
+   
 
     let admin = await Admin.findOne({
       where: {
