@@ -5,28 +5,27 @@ interface UserAttributes {
   id: string;
   name: string;
   email: string;
-  domainId: string;
   password: string;
   phone: string;
   status: string;
+  domainId: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
-class Admin extends Model<UserAttributes> {
+class User extends Model<UserAttributes> {
   public id: string;
   public name: string;
   public email: string;
-  public domainId: string;
   public password: string;
   public phone: string;
   public status: string;
+  public domainId: string;
   public createdAt: Date;
   public updatedAt: Date;
 }
 
-
-Admin.init(
+User.init(
   {
     id: {
       primaryKey: true,
@@ -39,7 +38,6 @@ Admin.init(
     },
     email: {
       type: DataTypes.STRING,
-      // unique: true,
       allowNull: false,
     },
     password: {
@@ -48,39 +46,39 @@ Admin.init(
     },
     phone: {
       type: DataTypes.STRING,
+      allowNull: false,
     },
-    
+    status: {
+      type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),
+      defaultValue: 'ACTIVE',
+    },
     domainId: {
       type: DataTypes.UUID,
       references: {
         model: 'domains',
         key: 'id',
       },
-    },
-    status: {
-      type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),
-      defaultValue: 'ACTIVE',
+      allowNull: false,
     },
     createdAt: {
       type: DataTypes.DATE,
+      allowNull: false,
     },
     updatedAt: {
       type: DataTypes.DATE,
+      allowNull: false,
     },
   },
   {
-    tableName: 'admins',
-    modelName: 'admins',
+    tableName: 'users',
+    modelName: 'users',
     timestamps: true,
     sequelize,
     indexes: [
-      { fields: ['status'] },
       { fields: ['createdAt'] },
       { fields: ['updatedAt'] },
+      { fields: ['status'] },
     ],
   },
 );
-export default Admin;
-
-
-
+export default User;

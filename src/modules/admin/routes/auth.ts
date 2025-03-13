@@ -1,14 +1,13 @@
-import { Router } from "express";
-import * as controller from "../controller/auth"
-import * as validator from "../validators/auth"
-import validateRequestInput from '../../../services/joi';
-
-
+import { Router } from 'express';
 const authRouter = Router();
+import validateRequestInput from '../../../services/joi';
+import * as controller from '../controller/auth';
+import * as validator from '../validators/auth';
 
-
-authRouter.post("/register",validateRequestInput(validator.register),controller.adminRegister)
-authRouter.post("/login",validateRequestInput(validator.login),controller.adminLogin)
-
+authRouter.post(
+  '/login',
+  validateRequestInput(validator.login),
+  controller.login,
+);
 
 export default authRouter;

@@ -7,8 +7,8 @@ interface AdminAttributes {
   email: string;
   password: string;
   username: string;
-  domainId: string;
   status: string;
+  domainId: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -18,13 +18,12 @@ class Admin extends Model<AdminAttributes> {
   public name: string;
   public email: string;
   public password: string;
-  public domainId: string;
   public username: string;
   public status: string;
+  public domainId: string;
   public createdAt: Date;
   public updatedAt: Date;
 }
-
 
 Admin.init(
   {
@@ -39,7 +38,6 @@ Admin.init(
     },
     email: {
       type: DataTypes.STRING,
-      // unique: true,
       allowNull: false,
     },
     password: {
@@ -49,13 +47,14 @@ Admin.init(
     username: {
       type: DataTypes.STRING,
     },
-    
+
     domainId: {
       type: DataTypes.UUID,
       references: {
         model: 'domains',
         key: 'id',
       },
+      allowNull: false,
     },
     status: {
       type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),
@@ -81,6 +80,3 @@ Admin.init(
   },
 );
 export default Admin;
-
-
-

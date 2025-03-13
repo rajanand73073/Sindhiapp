@@ -2,14 +2,10 @@ import { Router } from 'express';
 const domainRouter = Router();
 import authRouter from './auth';
 import mediaRouter from './media';
-import categoryRoute from './category';
-
-
+import adminRouter from './admin';
 
 domainRouter.use('/auth', authRouter);
 domainRouter.use('/media', mediaRouter);
-domainRouter.use("/category",categoryRoute)
-
-
+domainRouter.use('/admin', adminRouter);
 
 export default domainRouter;
