@@ -132,7 +132,6 @@ export const edit = async (request: Request, response: Response) => {
       }
     }
 
-
     await idiom.update(requestData);
 
     return response.status(200).json({

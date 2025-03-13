@@ -94,18 +94,16 @@ export const edit = async (request: Request, response: Response) => {
     const domainId = user.id;
     const requestData = request.body;
 
-
-
     if (requestData.email) {
       let emailExists = await Admin.findOne({
         where: {
           email: requestData.email,
           domainId,
           status: { [Sequelize.Op.ne]: 'DELETED' },
-          id: { [Sequelize.Op.ne]: requestData.id }
-        }
+          id: { [Sequelize.Op.ne]: requestData.id },
+        },
       });
-  
+
       if (emailExists) {
         return response.status(400).json({
           success: false,
@@ -113,13 +111,12 @@ export const edit = async (request: Request, response: Response) => {
         });
       }
     }
-   
 
     let admin = await Admin.findOne({
       where: {
         id: requestData.id,
         domainId,
-        status: { [Sequelize.Op.not]: 'DELETED' },
+        status: { [Sequelize.Op.ne]: 'DELETED' },
       },
     });
 
