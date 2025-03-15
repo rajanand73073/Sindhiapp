@@ -35,6 +35,7 @@ class Domain extends Model<DomainAttributes> {
   public status: string;
   public createdAt: Date;
   public updatedAt: Date;
+  public addLanguage: any;
 }
 
 Domain.init(

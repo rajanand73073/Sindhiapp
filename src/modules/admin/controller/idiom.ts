@@ -49,7 +49,6 @@ export const list = async (request: Request, response: Response) => {
         domainId,
       },
     });
-
     return response.status(200).json({
       success: true,
       data: idioms,
