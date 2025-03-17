@@ -6,6 +6,7 @@ import * as jwtService from '../../../services/jwt';
 import Media from '../../../models/media';
 import * as mailService from '../../../services/mail';
 import * as otpUtils from '../../../utils/otp';
+import DomainLanguage from '../../../models/domainLanguage';
 
 export const register = async (request: Request, response: Response) => {
   try {
@@ -183,8 +184,21 @@ export const login = async (request: Request, response: Response) => {
 
 export const domainDetail = async (request: Request, response: Response) => {
   try {
-    const { domainId } = request.params;
-    let domain = await Domain.findByPk(domainId);
+    const { id } = request.body;
+    let domain = await Domain.findOne({
+      where: {
+        id: id,
+      },
+      include: [
+        {
+          model: DomainLanguage,
+          as: 'domainLanguages',
+          where: {
+            status: { [Sequelize.Op.ne]: 'DELETED' },
+          },
+        },
+      ],
+    });
 
     if (!domain) {
       return response

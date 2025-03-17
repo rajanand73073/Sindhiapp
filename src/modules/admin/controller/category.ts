@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import Category from '../../../models/category';
 import * as Sequelize from 'sequelize';
+import CategoryLanguage from '../../../models/categoryLanguage';
 
 export const add = async (request: Request, response: Response) => {
   try {
@@ -10,7 +11,6 @@ export const add = async (request: Request, response: Response) => {
 
     const existingCategory = await Category.findOne({
       where: {
-        name: requestData.name,
         status: {
           [Sequelize.Op.ne]: 'DELETED',
         },
@@ -23,18 +23,23 @@ export const add = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Category already exists' });
     }
 
-    let category = await Category.create({ ...requestData, domainId });
+    let category = await Category.create({ domainId });
+
+    let categoryLanguage = await CategoryLanguage.create({
+      ...requestData,
+      domainId,
+      categoryId: category.id,
+    });
 
     return response.status(200).json({
       sucess: true,
-      data: category,
+      data: { category, categoryLanguage },
     });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });
   }
 };
-
 export const edit = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
@@ -44,10 +49,8 @@ export const edit = async (request: Request, response: Response) => {
     let category = await Category.findOne({
       where: {
         id: requestData.id,
-        status: {
-          [Sequelize.Op.ne]: 'DELETED',
-        },
         domainId,
+        status: { [Sequelize.Op.ne]: 'DELETED' },
       },
     });
 
@@ -57,29 +60,28 @@ export const edit = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Category not found' });
     }
 
-    if (requestData.name) {
-      const existingCategory = await Category.findOne({
-        where: {
-          name: requestData.name,
-          status: {
-            [Sequelize.Op.ne]: 'DELETED',
-          },
-          domainId,
-          id: { [Sequelize.Op.ne]: requestData.id },
-        },
-      });
-      if (existingCategory) {
-        return response
-          .status(400)
-          .json({ success: false, error: 'Category already exists' });
-      }
+    if (requestData.status) {
+      await category.update({ status: requestData.status });
     }
 
-    await category.update(requestData);
+    let categoryLanguage = await CategoryLanguage.findOne({
+      where: {
+        categoryId: requestData.id,
+        domainId,
+        languageId: requestData.languageId,
+        status: { [Sequelize.Op.ne]: 'DELETED' },
+      },
+    });
+
+    await categoryLanguage.update({
+      name: requestData.name || categoryLanguage.name,
+      description: requestData.description || categoryLanguage.description,
+      status: requestData.status || categoryLanguage.status,
+    });
 
     return response.status(200).json({
       success: true,
-      data: category,
+      data: { category, categoryLanguage },
     });
   } catch (e) {
     console.log(e);
@@ -89,17 +91,15 @@ export const edit = async (request: Request, response: Response) => {
 
 export const remove = async (request: Request, response: Response) => {
   try {
-    const { id } = request.body;
     const user: any = request.user;
     const domainId = user.domainId;
+    const { id } = request.body;
 
-    let category = await Category.findOne({
+    const category = await Category.findOne({
       where: {
         id,
         domainId,
-        status: {
-          [Sequelize.Op.ne]: 'DELETED',
-        },
+        status: { [Sequelize.Op.ne]: 'DELETED' },
       },
     });
 
@@ -108,14 +108,14 @@ export const remove = async (request: Request, response: Response) => {
         .status(400)
         .json({ success: false, error: 'Category not found' });
     }
+    await category.update({ status: 'DELETED' });
 
-    category.status = 'DELETED';
-    await category.save();
+    await CategoryLanguage.update(
+      { status: 'DELETED' },
+      { where: { categoryId: id, domainId } },
+    );
 
-    return response.status(200).json({
-      success: true,
-      data: null,
-    });
+    return response.status(200).json({ success: true, data: null });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });
@@ -127,18 +127,20 @@ export const list = async (request: Request, response: Response) => {
     const user: any = request.user;
     const domainId = user.domainId;
 
-    let categories = await Category.findAll({
+    const categories = await Category.findAll({
       where: {
-        status: {
-          [Sequelize.Op.ne]: 'DELETED',
-        },
         domainId,
+        status: { [Sequelize.Op.ne]: 'DELETED' },
       },
+      include: [
+        {
+          model: CategoryLanguage,
+          as: 'categoryLanguages',
+          where: { status: { [Sequelize.Op.ne]: 'DELETED' } },
+        },
+      ],
     });
-    return response.status(200).json({
-      success: true,
-      data: categories,
-    });
+    return response.status(200).json({ success: true, data: categories });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });
@@ -151,14 +153,19 @@ export const get = async (request: Request, response: Response) => {
     const user: any = request.user;
     const domainId = user.domainId;
 
-    let category = await Category.findOne({
+    const category = await Category.findOne({
       where: {
-        id: id,
-        status: {
-          [Sequelize.Op.ne]: 'DELETED',
-        },
+        id,
         domainId,
+        status: { [Sequelize.Op.ne]: 'DELETED' },
       },
+      include: [
+        {
+          model: CategoryLanguage,
+          as: 'categoryLanguages',
+          where: { status: { [Sequelize.Op.ne]: 'DELETED' } },
+        },
+      ],
     });
 
     if (!category) {
@@ -166,11 +173,7 @@ export const get = async (request: Request, response: Response) => {
         .status(400)
         .json({ success: false, error: 'Category not found' });
     }
-
-    return response.status(200).json({
-      success: true,
-      data: category,
-    });
+    return response.status(200).json({ success: true, data: category });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });
