@@ -3,7 +3,6 @@ import sequelize from '../services/sequelize';
 
 interface DomainLanguageAttributes {
   id: string;
-  name: string;
   status: string;
   domainId: string;
   languageId: string;
@@ -13,7 +12,6 @@ interface DomainLanguageAttributes {
 
 class DomainLanguage extends Model<DomainLanguageAttributes> {
   public id: string;
-  public name: string;
   public status: string;
   public domainId: string;
   public languageId: string;
@@ -27,9 +25,6 @@ DomainLanguage.init(
       type: DataTypes.UUID,
       primaryKey: true,
       defaultValue: DataTypes.UUIDV4,
-    },
-    name: {
-      type: DataTypes.STRING,
     },
     domainId: {
       type: DataTypes.UUID,

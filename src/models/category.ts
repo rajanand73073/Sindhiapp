@@ -3,8 +3,6 @@ import sequelize from '../services/sequelize';
 
 interface CategoryAttribute {
   id: string;
-  name: string;
-  description: string;
   status: string;
   domainId: string;
   createdAt: Date;
@@ -13,8 +11,6 @@ interface CategoryAttribute {
 
 class Category extends Model<CategoryAttribute> {
   public id: string;
-  public name: string;
-  public description: string;
   public status: string;
   public domainId: string;
   public createdAt: Date;
@@ -27,13 +23,6 @@ Category.init(
       primaryKey: true,
       type: DataTypes.UUID,
       defaultValue: DataTypes.UUIDV4,
-    },
-    name: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    description: {
-      type: DataTypes.TEXT,
     },
     status: {
       type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),

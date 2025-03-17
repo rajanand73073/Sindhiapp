@@ -8,6 +8,7 @@ interface CategoryLanguageAttribute {
   status: string;
   domainId: string;
   categoryId: string;
+  languageId: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,6 +20,7 @@ class CategoryLanguage extends Model<CategoryLanguageAttribute> {
   public status: string;
   public domainId: string;
   public categoryId: string;
+  public languageId: string;
   public createdAt: Date;
   public updatedAt: Date;
 }
@@ -48,6 +50,14 @@ CategoryLanguage.init(
         key: 'id',
       },
     },
+    languageId: {
+      type: DataTypes.UUID,
+      references: {
+        model: 'languages',
+        key: 'id',
+      },
+      allowNull: false,
+    },
     domainId: {
       type: DataTypes.UUID,
       references: {
@@ -65,8 +75,8 @@ CategoryLanguage.init(
     },
   },
   {
-    tableName: 'categorylanguages',
-    modelName: 'categorylanguages',
+    tableName: 'categoryLanguages',
+    modelName: 'categoryLanguages',
     timestamps: true,
     sequelize,
     indexes: [

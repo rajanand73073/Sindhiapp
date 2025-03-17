@@ -5,19 +5,31 @@ import { Request, Response } from 'express';
 export const add = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
-
-    const existingLanguage = await Language.findOne({
+    const existingLanguageByName = await Language.findOne({
       where: {
         name: requestData.name,
+        status: { [Sequelize.Op.ne]: 'DELETED' },
+      },
+    });
+
+    if (existingLanguageByName) {
+      return response.status(400).json({
+        success: false,
+        error: 'This Language name is already registered',
+      });
+    }
+
+    const existingLanguageByCode = await Language.findOne({
+      where: {
         code: requestData.code,
         status: { [Sequelize.Op.ne]: 'DELETED' },
       },
     });
 
-    if (existingLanguage) {
+    if (existingLanguageByCode) {
       return response.status(400).json({
         success: false,
-        error: 'This Language already has been registerd',
+        error: 'This Language code is already registered',
       });
     }
 
@@ -80,23 +92,40 @@ export const edit = async (request: Request, response: Response) => {
     }
 
     if (requestData.name) {
-      const existingLanguage = await Language.findOne({
+      const existingLanguageByName = await Language.findOne({
         where: {
           name: requestData.name,
-          status: {
-            [Sequelize.Op.ne]: 'DELETED',
-          },
+          status: { [Sequelize.Op.ne]: 'DELETED' },
           id: { [Sequelize.Op.ne]: requestData.id },
         },
       });
-      if (existingLanguage) {
-        return response
-          .status(400)
-          .json({ success: false, error: 'Language already exists' });
+
+      if (existingLanguageByName) {
+        return response.status(400).json({
+          success: false,
+          error: 'Language name already exists',
+        });
       }
     }
-    await language.update(requestData);
 
+    if (requestData.code) {
+      const existingLanguageByCode = await Language.findOne({
+        where: {
+          code: requestData.code,
+          status: { [Sequelize.Op.ne]: 'DELETED' },
+          id: { [Sequelize.Op.ne]: requestData.id },
+        },
+      });
+
+      if (existingLanguageByCode) {
+        return response.status(400).json({
+          success: false,
+          error: 'Language code already exists',
+        });
+      }
+    }
+
+    await language.update(requestData);
     return response.status(200).json({ success: true, data: language });
   } catch (e) {
     console.log(e);

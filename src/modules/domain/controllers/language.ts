@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import * as Sequelize from 'sequelize';
 import Domain from '../../../models/domain';
 import Language from '../../../models/language';
+import DomainLanguage from '../../../models/domainLanguage';
 
 export const add = async (request: Request, response: Response) => {
   try {
@@ -32,7 +33,7 @@ export const add = async (request: Request, response: Response) => {
     if (existingLanguage) {
       return response
         .status(400)
-        .json({ success: false, error: 'Language already exists' });
+        .json({ success: false, error: 'Domain language already exists' });
     }
 
     let language = await Language.findOne({
@@ -48,12 +49,9 @@ export const add = async (request: Request, response: Response) => {
         .json({ success: false, error: 'Language not found' });
     }
 
-    const name = language.name;
-
     const Domainlanguage = await DomainLanguage.create({
       domainId,
       languageId,
-      name,
     });
     response.status(200).json({ success: true, data: Domainlanguage });
   } catch (error) {
@@ -78,7 +76,7 @@ export const edit = async (request: Request, response: Response) => {
     if (!domainLanguage) {
       return response
         .status(400)
-        .json({ success: false, error: 'Language does not exist' });
+        .json({ success: false, error: 'Domain language not found' });
     }
 
     const existingLanguage = await DomainLanguage.findOne({
@@ -93,7 +91,7 @@ export const edit = async (request: Request, response: Response) => {
     if (existingLanguage) {
       return response
         .status(400)
-        .json({ success: false, error: 'Language already exists' });
+        .json({ success: false, error: 'Domain language already exists' });
     }
 
     const language = await Language.findOne({
@@ -108,9 +106,7 @@ export const edit = async (request: Request, response: Response) => {
         .status(400)
         .json({ success: false, error: 'Language not found' });
     }
-
-    const name = language.name;
-    await domainLanguage.update({ languageId, name });
+    await domainLanguage.update({ languageId });
 
     response.status(200).json({ success: true, data: domainLanguage });
   } catch (error) {
@@ -135,7 +131,7 @@ export const remove = async (request: Request, response: Response) => {
     if (!domainLanguage)
       return response
         .status(400)
-        .json({ success: false, error: 'DomainLanguage not found' });
+        .json({ success: false, error: 'Domain language not found' });
     await domainLanguage.update({ status: 'DELETED' });
     response.status(200).json({ success: true, data: null });
   } catch (error) {
@@ -155,6 +151,15 @@ export const list = async (request: Request, response: Response) => {
         },
         domainId,
       },
+      include: [
+        {
+          model: Language,
+          as: 'language',
+          where: {
+            status: { [Sequelize.Op.ne]: 'DELETED' },
+          },
+        },
+      ],
     });
     return response.status(200).json({
       success: true,
@@ -185,7 +190,7 @@ export const get = async (request: Request, response: Response) => {
     if (!language) {
       return response
         .status(400)
-        .json({ success: false, error: 'Category not found' });
+        .json({ success: false, error: 'Domain language not found' });
     }
 
     return response.status(200).json({
