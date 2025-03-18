@@ -1,18 +1,19 @@
 import Joi = require('joi');
 
+export const languageList = {
+  offset: Joi.number(),
+  limit: Joi.number(),
+};
+
+export const list = {
+  offset: Joi.number(),
+  limit: Joi.number(),
+};
+
 export const add = {
   languageId: Joi.string().required(),
 };
 
-export const edit = {
-  id: Joi.string().uuid().required(),
-  languageId: Joi.string().required(),
-};
-
 export const remove = {
-  id: Joi.string().uuid().required(),
-};
-
-export const get = {
-  id: Joi.string().uuid().required(),
+  id: Joi.string().required(),
 };

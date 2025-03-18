@@ -6,30 +6,24 @@ import * as controller from '../controllers/language';
 import passport = require('passport');
 
 languageRouter.post(
-  '/add',
-  validateRequestInput(validator.add),
+  '/language/list',
+  validateRequestInput(validator.languageList),
   passport.authenticate('domain', { session: false }),
-  controller.add,
-);
-
-languageRouter.post(
-  '/edit',
-  validateRequestInput(validator.edit),
-  passport.authenticate('domain', { session: false }),
-  controller.edit,
-);
-
-languageRouter.post(
-  '/get',
-  validateRequestInput(validator.get),
-  passport.authenticate('domain', { session: false }),
-  controller.get,
+  controller.languageList,
 );
 
 languageRouter.post(
   '/list',
+  validateRequestInput(validator.list),
   passport.authenticate('domain', { session: false }),
   controller.list,
+);
+
+languageRouter.post(
+  '/add',
+  validateRequestInput(validator.add),
+  passport.authenticate('domain', { session: false }),
+  controller.add,
 );
 
 languageRouter.post(

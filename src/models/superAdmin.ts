@@ -8,6 +8,7 @@ interface SuperAdminAttributes {
   password: string;
   username: string;
   status: string;
+  timezone: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,6 +20,7 @@ class SuperAdmin extends Model<SuperAdminAttributes> {
   public password: string;
   public username: string;
   public status: string;
+  public timezone: string;
   public createdAt: Date;
   public updatedAt: Date;
 }
@@ -48,6 +50,9 @@ SuperAdmin.init(
     status: {
       type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),
       defaultValue: 'ACTIVE',
+    },
+    timezone: {
+      type: DataTypes.STRING,
     },
     createdAt: {
       type: DataTypes.DATE,

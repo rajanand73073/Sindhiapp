@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import * as Sequelize from 'sequelize';
 import Admin from '../../../models/admin';
-const { Op } = Sequelize;
 import * as bcryptService from '../../../services/bcrypt';
 import * as jwtService from '../../../services/jwt';
 
@@ -34,7 +33,9 @@ export const login = async (request: Request, response: Response) => {
     admin = admin.toJSON();
     delete admin.password;
 
-    return response.status(200).json({ success: true, data: { token, admin } });
+    return response
+      .status(200)
+      .json({ success: true, data: { token, user: admin } });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });

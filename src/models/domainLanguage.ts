@@ -3,18 +3,20 @@ import sequelize from '../services/sequelize';
 
 interface DomainLanguageAttributes {
   id: string;
+  languageId: string;
   status: string;
   domainId: string;
-  languageId: string;
+  timezone: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 class DomainLanguage extends Model<DomainLanguageAttributes> {
   public id: string;
+  public languageId: string;
   public status: string;
   public domainId: string;
-  public languageId: string;
+  public timezone: string;
   public createdAt: Date;
   public updatedAt: Date;
 }
@@ -26,18 +28,10 @@ DomainLanguage.init(
       primaryKey: true,
       defaultValue: DataTypes.UUIDV4,
     },
-    domainId: {
-      type: DataTypes.UUID,
-      references: {
-        model: 'Domains',
-        key: 'id',
-      },
-      allowNull: false,
-    },
     languageId: {
       type: DataTypes.UUID,
       references: {
-        model: 'Languages',
+        model: 'languages',
         key: 'id',
       },
       allowNull: false,
@@ -45,6 +39,17 @@ DomainLanguage.init(
     status: {
       type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),
       defaultValue: 'ACTIVE',
+    },
+    domainId: {
+      type: DataTypes.UUID,
+      references: {
+        model: 'domains',
+        key: 'id',
+      },
+      allowNull: false,
+    },
+    timezone: {
+      type: DataTypes.STRING,
     },
     createdAt: {
       type: DataTypes.DATE,
@@ -58,7 +63,11 @@ DomainLanguage.init(
     modelName: 'domainLanguages',
     timestamps: true,
     sequelize,
-    indexes: [{ fields: ['createdAt'] }, { fields: ['updatedAt'] }],
+    indexes: [
+      { fields: ['status'] },
+      { fields: ['createdAt'] },
+      { fields: ['updatedAt'] },
+    ],
   },
 );
 

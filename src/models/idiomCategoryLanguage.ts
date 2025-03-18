@@ -1,72 +1,77 @@
 import { DataTypes, Model } from 'sequelize';
 import sequelize from '../services/sequelize';
+import * as constants from '../utils/constant';
 
-interface CategoryLanguageAttribute {
+interface IdiomCategoryLanguageAttributes {
   id: string;
+  idiomCategoryId: string;
+  languageId: string;
   name: string;
-  description: string;
   status: string;
   domainId: string;
-  categoryId: string;
-  languageId: string;
+  timezone: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
-class CategoryLanguage extends Model<CategoryLanguageAttribute> {
+class IdiomCategoryLanguage extends Model<IdiomCategoryLanguageAttributes> {
   public id: string;
+  public idiomCategoryId: string;
+  public languageId: string;
   public name: string;
-  public description: string;
   public status: string;
   public domainId: string;
-  public categoryId: string;
-  public languageId: string;
+  public timezone: string;
   public createdAt: Date;
   public updatedAt: Date;
 }
 
-CategoryLanguage.init(
+IdiomCategoryLanguage.init(
   {
     id: {
-      primaryKey: true,
       type: DataTypes.UUID,
+      primaryKey: true,
       defaultValue: DataTypes.UUIDV4,
     },
-    name: {
-      type: DataTypes.STRING,
-      allowNull: false,
-    },
-    description: {
-      type: DataTypes.TEXT,
-    },
-    status: {
-      type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED'),
-      defaultValue: 'ACTIVE',
-    },
-    categoryId: {
+    idiomCategoryId: {
       type: DataTypes.UUID,
+      allowNull: false,
       references: {
-        model: 'categories',
+        model: 'idiomCategories',
         key: 'id',
       },
     },
     languageId: {
       type: DataTypes.UUID,
+      allowNull: false,
       references: {
         model: 'languages',
         key: 'id',
       },
+    },
+    name: {
+      type: DataTypes.STRING,
       allowNull: false,
+    },
+    status: {
+      type: DataTypes.ENUM(
+        constants.STATUS_ACTIVE,
+        constants.STATUS_INACTIVE,
+        constants.STATUS_DELETED,
+      ),
+      defaultValue: constants.STATUS_ACTIVE,
     },
     domainId: {
       type: DataTypes.UUID,
+      allowNull: false,
       references: {
         model: 'domains',
         key: 'id',
       },
-      allowNull: false,
     },
-
+    timezone: {
+      type: DataTypes.STRING,
+    },
     createdAt: {
       type: DataTypes.DATE,
     },
@@ -75,16 +80,16 @@ CategoryLanguage.init(
     },
   },
   {
-    tableName: 'categoryLanguages',
-    modelName: 'categoryLanguages',
+    tableName: 'idiomCategoryLanguages',
+    modelName: 'idiomCategoryLanguages',
     timestamps: true,
     sequelize,
     indexes: [
+      { fields: ['status'] },
       { fields: ['createdAt'] },
       { fields: ['updatedAt'] },
-      { fields: ['status'] },
     ],
   },
 );
 
-export default CategoryLanguage;
+export default IdiomCategoryLanguage;

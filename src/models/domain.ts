@@ -12,9 +12,8 @@ interface DomainAttributes {
   password: string;
   otp: string;
   mediaId: string;
-  inviteUrl: string;
-  appUrl: string;
   status: string;
+  timezone: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -30,12 +29,10 @@ class Domain extends Model<DomainAttributes> {
   public password: string;
   public otp: string;
   public mediaId: string;
-  public inviteUrl: string;
-  public appUrl: string;
   public status: string;
+  public timezone: string;
   public createdAt: Date;
   public updatedAt: Date;
-  public addLanguage: any;
 }
 
 Domain.init(
@@ -83,15 +80,12 @@ Domain.init(
         key: 'id',
       },
     },
-    inviteUrl: {
-      type: DataTypes.STRING,
-    },
-    appUrl: {
-      type: DataTypes.STRING,
-    },
     status: {
       type: DataTypes.ENUM('ACTIVE', 'INACTIVE', 'DELETED', 'PENDING'),
       defaultValue: 'PENDING',
+    },
+    timezone: {
+      type: DataTypes.STRING,
     },
     createdAt: {
       type: DataTypes.DATE,

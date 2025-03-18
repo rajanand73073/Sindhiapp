@@ -6,7 +6,6 @@ import * as jwtService from '../../../services/jwt';
 import Media from '../../../models/media';
 import * as mailService from '../../../services/mail';
 import * as otpUtils from '../../../utils/otp';
-import DomainLanguage from '../../../models/domainLanguage';
 
 export const register = async (request: Request, response: Response) => {
   try {
@@ -94,7 +93,7 @@ export const verifyOtp = async (request: Request, response: Response) => {
       where: {
         email: requestData.email,
       },
-      // include: [{ model: Media }],
+      include: [{ model: Media }],
     });
     if (!domain) {
       return response.status(400).json({
@@ -125,7 +124,7 @@ export const verifyOtp = async (request: Request, response: Response) => {
 
     return response
       .status(200)
-      .json({ success: true, data: { token, domain } });
+      .json({ success: true, data: { token, user: domain } });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });
@@ -143,7 +142,7 @@ export const login = async (request: Request, response: Response) => {
           [Sequelize.Op.ne]: 'DELETED',
         },
       },
-      // include: [{ model: Media }],
+      include: [{ model: Media }],
     });
     if (!domain) {
       return response
@@ -175,41 +174,7 @@ export const login = async (request: Request, response: Response) => {
 
     return response
       .status(200)
-      .json({ success: true, data: { token, domain } });
-  } catch (e) {
-    console.log(e);
-    return response.status(500).json({ success: false, error: e.message });
-  }
-};
-
-export const domainDetail = async (request: Request, response: Response) => {
-  try {
-    const { id } = request.body;
-    let domain = await Domain.findOne({
-      where: {
-        id: id,
-      },
-      include: [
-        {
-          model: DomainLanguage,
-          as: 'domainLanguages',
-          where: {
-            status: { [Sequelize.Op.ne]: 'DELETED' },
-          },
-        },
-      ],
-    });
-
-    if (!domain) {
-      return response
-        .status(400)
-        .json({ success: false, error: 'Domain does not exist' });
-    }
-
-    domain = domain.toJSON();
-    delete domain.password;
-
-    return response.status(200).json({ success: true, data: domain });
+      .json({ success: true, data: { token, user: domain } });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });

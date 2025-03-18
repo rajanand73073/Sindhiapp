@@ -1,39 +1,27 @@
-import Idiom from './idiom';
-import Media from './media';
-import Domain from './domain';
 import Language from './language';
 import DomainLanguage from './domainLanguage';
-import Category from './category';
-import CategoryLanguage from './categoryLanguage';
+import Media from './media';
+import Domain from './domain';
+import IdiomCategory from './idiomCategory';
+import IdiomCategoryLanguage from './idiomCategoryLanguage';
 
 const association = () => {
   try {
-    Media.hasOne(Idiom, {
-      foreignKey: 'meaningAudioId',
-      as: 'meaningAudioIdiom',
-    });
-    Media.hasOne(Idiom, { foreignKey: 'usageAudioId', as: 'usageAudioIdiom' });
+    Language.hasOne(DomainLanguage, { foreignKey: 'languageId' });
+    DomainLanguage.belongsTo(Language, { foreignKey: 'languageId' });
 
-    Idiom.belongsTo(Media, {
-      foreignKey: 'meaningAudioId',
-      as: 'meaningAudio',
-    });
-    Idiom.belongsTo(Media, { foreignKey: 'usageAudioId', as: 'usageAudio' });
+    Media.hasOne(Domain, { foreignKey: 'mediaId' });
+    Domain.belongsTo(Media, { foreignKey: 'mediaId' });
 
-    Domain.hasMany(DomainLanguage, {
-      foreignKey: 'domainId',
-      as: 'domainLanguages',
+    IdiomCategory.hasMany(IdiomCategoryLanguage, {
+      foreignKey: 'idiomCategoryId',
+    });
+    IdiomCategoryLanguage.belongsTo(IdiomCategory, {
+      foreignKey: 'idiomCategoryId',
     });
 
-    DomainLanguage.belongsTo(Language, {
-      foreignKey: 'languageId',
-      as: 'language',
-    });
-
-    Category.hasMany(CategoryLanguage, {
-      foreignKey: 'categoryId',
-      as: 'categoryLanguages',
-    });
+    Media.hasOne(IdiomCategory, { foreignKey: 'mediaId' });
+    IdiomCategory.belongsTo(Media, { foreignKey: 'mediaId' });
   } catch (e) {
     throw e;
   }

@@ -1,14 +1,14 @@
 import { Router } from 'express';
-import categoryRouter from './category';
-import idiomRouter from './idiom';
-import mediaRouter from './media';
 import authRouter from './auth';
+import mediaRouter from './media';
+import idiomRouter from './idiom';
+import languageRouter from './language';
 
 const adminRouter = Router();
 
-adminRouter.use('/category', categoryRouter);
-adminRouter.use('/idiom', idiomRouter);
+adminRouter.use('/auth', authRouter);
 adminRouter.use('/media', mediaRouter);
-adminRouter.use('/login', authRouter);
+adminRouter.use('/idiom', idiomRouter);
+adminRouter.use('/language', languageRouter);
 
 export default adminRouter;

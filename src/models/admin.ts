@@ -47,7 +47,6 @@ Admin.init(
     username: {
       type: DataTypes.STRING,
     },
-
     domainId: {
       type: DataTypes.UUID,
       references: {

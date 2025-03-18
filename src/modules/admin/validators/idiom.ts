@@ -1,29 +1,34 @@
 import Joi = require('joi');
+import * as constants from '../../../utils/constant';
 
-export const add = {
-  idiom: Joi.string().required(),
-  meaning: Joi.string().required(),
-  usage: Joi.string().required(),
-  categoryId: Joi.string().uuid().required(),
-  meaningAudioId: Joi.string().uuid().required(),
-  usageAudioId: Joi.string().uuid().required(),
+export const categoryList = {
+  offset: Joi.number(),
+  limit: Joi.number(),
 };
 
-export const edit = {
-  id: Joi.string().uuid().required(),
-  idiom: Joi.string(),
-  meaning: Joi.string(),
-  usage: Joi.string(),
-  categoryId: Joi.string().uuid(),
-  meaningAudioId: Joi.string().uuid(),
-  usageAudioId: Joi.string().uuid(),
-  status: Joi.string().valid('ACTIVE', 'INACTIVE'),
+export const categoryGet = {
+  id: Joi.string().required(),
 };
 
-export const remove = {
-  id: Joi.string().uuid().required(),
+export const categoryAdd = {
+  mediaId: Joi.string().required(),
+  idiomCategoryLanguages: Joi.array()
+    .items(Joi.object({ languageId: Joi.string(), name: Joi.string() }))
+    .min(1)
+    .required(),
 };
 
-export const get = {
-  id: Joi.string().uuid().required(),
+export const categoryEdit = {
+  id: Joi.string().required(),
+  mediaId: Joi.string().allow(),
+  idiomCategoryLanguages: Joi.array()
+    .items(Joi.object({ languageId: Joi.string(), name: Joi.string() }))
+    .allow(),
+  status: Joi.string()
+    .valid(...constants.EDIT_STATUSES)
+    .allow(),
+};
+
+export const categoryRemove = {
+  id: Joi.string().required(),
 };

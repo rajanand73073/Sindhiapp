@@ -1,177 +1,216 @@
 import { Request, Response } from 'express';
 import * as Sequelize from 'sequelize';
-import Idiom from '../../../models/idiom';
+import IdiomCategory from '../../../models/idiomCategory';
+import * as constants from '../../../utils/constant';
+import IdiomCategoryLanguage from '../../../models/idiomCategoryLanguage';
+import sequelize from '../../../services/sequelize';
+import Media from '../../../models/media';
 
-export const add = async (request: Request, response: Response) => {
+export const categoryList = async (request: Request, response: Response) => {
   try {
+    const user: any = request.user;
     const requestData = request.body;
-    const user: any = request.user;
-    const domainId = user.domainId;
 
-    const existingIdiom = await Idiom.findOne({
+    const data: any = await IdiomCategory.findAndCountAll({
       where: {
-        idiom: requestData.idiom,
-        categoryId: requestData.categoryId,
-        status: {
-          [Sequelize.Op.ne]: 'DELETED',
-        },
-        domainId,
+        domainId: user.domainId,
+        status: { [Sequelize.Op.ne]: constants.STATUS_DELETED },
       },
-    });
-    if (existingIdiom) {
-      return response
-        .status(400)
-        .json({ success: false, error: 'Idiom already exists' });
-    }
-
-    let idiom = await Idiom.create({ ...requestData, domainId });
-
-    return response.status(200).json({
-      success: true,
-      data: idiom,
-    });
-  } catch (e) {
-    console.log(e);
-    return response.status(500).json({ success: false, error: e.message });
-  }
-};
-
-export const list = async (request: Request, response: Response) => {
-  try {
-    const user: any = request.user;
-    const domainId = user.domainId;
-
-    let idioms = await Idiom.findAll({
-      where: {
-        status: {
-          [Sequelize.Op.ne]: 'DELETED',
+      distinct: true,
+      offset: requestData.offset || 0,
+      limit: requestData.limit || 50,
+      order: [['createdAt', 'DESC']],
+      include: [
+        {
+          model: Media,
         },
-        domainId,
-      },
-    });
-    return response.status(200).json({
-      success: true,
-      data: idioms,
-    });
-  } catch (e) {
-    console.log(e);
-    return response.status(500).json({ success: false, error: e.message });
-  }
-};
-
-export const get = async (request: Request, response: Response) => {
-  try {
-    const { id } = request.body;
-    const user: any = request.user;
-    const domainId = user.domainId;
-
-    let idiom = await Idiom.findOne({
-      where: {
-        id: id,
-        status: {
-          [Sequelize.Op.ne]: 'DELETED',
-        },
-        domainId,
-      },
-    });
-
-    if (!idiom) {
-      return response
-        .status(400)
-        .json({ success: false, error: 'Idiom not found' });
-    }
-
-    return response.status(200).json({
-      success: true,
-      data: idiom,
-    });
-  } catch (e) {
-    console.log(e);
-    return response.status(500).json({ success: false, error: e.message });
-  }
-};
-
-export const edit = async (request: Request, response: Response) => {
-  try {
-    const requestData = request.body;
-    const user: any = request.user;
-    const domainId = user.domainId;
-
-    let idiom = await Idiom.findOne({
-      where: {
-        id: requestData.id,
-        status: {
-          [Sequelize.Op.ne]: 'DELETED',
-        },
-        domainId,
-      },
-    });
-
-    if (!idiom) {
-      return response
-        .status(400)
-        .json({ success: false, error: 'Idiom not found' });
-    }
-
-    if (requestData.idiom) {
-      const existingIdiom = await Idiom.findOne({
-        where: {
-          idiom: requestData.idiom,
-          status: {
-            [Sequelize.Op.ne]: 'DELETED',
+        {
+          model: IdiomCategoryLanguage,
+          where: {
+            domainId: user.domainId,
+            status: { [Sequelize.Op.ne]: constants.STATUS_DELETED },
           },
-          domainId,
-          id: { [Sequelize.Op.ne]: requestData.id },
         },
-      });
-      if (existingIdiom) {
-        return response
-          .status(400)
-          .json({ success: false, error: 'Idiom already exists' });
-      }
-    }
-
-    await idiom.update(requestData);
-
-    return response.status(200).json({
-      success: true,
-      data: idiom,
+      ],
     });
+
+    return response.status(200).json({ success: true, data: data });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });
   }
 };
 
-export const remove = async (request: Request, response: Response) => {
+export const categoryGet = async (request: Request, response: Response) => {
   try {
-    const { id } = request.body;
     const user: any = request.user;
-    const domainId = user.domainId;
+    const requestData = request.body;
 
-    let idiom = await Idiom.findOne({
+    const data: any = await IdiomCategory.findOne({
       where: {
-        id,
-        domainId,
-        status: {
-          [Sequelize.Op.ne]: 'DELETED',
+        domainId: user.domainId,
+        status: { [Sequelize.Op.ne]: constants.STATUS_DELETED },
+        id: requestData.id,
+      },
+      include: [
+        {
+          model: Media,
         },
+        {
+          model: IdiomCategoryLanguage,
+          where: {
+            domainId: user.domainId,
+            status: { [Sequelize.Op.ne]: constants.STATUS_DELETED },
+          },
+        },
+      ],
+    });
+
+    if (!data) {
+      return response
+        .status(400)
+        .json({ success: false, error: 'Record not found' });
+    }
+
+    return response.status(200).json({ success: true, data: data });
+  } catch (e) {
+    console.log(e);
+    return response.status(500).json({ success: false, error: e.message });
+  }
+};
+
+export const categoryAdd = async (request: Request, response: Response) => {
+  try {
+    const user: any = request.user;
+    const requestData = request.body;
+
+    const data = await sequelize.transaction(async (transaction) => {
+      const data = await IdiomCategory.create(
+        {
+          mediaId: requestData.mediaId,
+          domainId: user.domainId,
+          timezone: requestData.timezone,
+        },
+        {
+          transaction: transaction,
+        },
+      );
+
+      await IdiomCategoryLanguage.bulkCreate(
+        requestData.idiomCategoryLanguages.map((idiomCategoryLanguage) => {
+          return {
+            idiomCategoryId: data.id,
+            languageId: idiomCategoryLanguage.languageId,
+            name: idiomCategoryLanguage.name,
+            domainId: user.domainId,
+            timezone: requestData.timezone,
+          };
+        }),
+        { transaction: transaction },
+      );
+
+      return data;
+    });
+
+    return response.status(200).json({ success: true, data: data });
+  } catch (e) {
+    console.log(e);
+    return response.status(500).json({ success: false, error: e.message });
+  }
+};
+
+export const categoryEdit = async (request: Request, response: Response) => {
+  try {
+    const user: any = request.user;
+    const requestData = request.body;
+
+    const data = await IdiomCategory.findOne({
+      where: {
+        domainId: user.domainId,
+        status: { [Sequelize.Op.ne]: constants.STATUS_DELETED },
+        id: requestData.id,
       },
     });
 
-    if (!idiom) {
+    if (!data) {
       return response
         .status(400)
-        .json({ success: false, error: 'Idiom not found' });
+        .json({ success: false, error: 'Record not found' });
     }
 
-    idiom.status = 'DELETED';
-    await idiom.save();
+    await sequelize.transaction(async (transaction) => {
+      await IdiomCategory.update(requestData, {
+        where: { id: data.id },
+        transaction: transaction,
+      });
 
-    return response.status(200).json({
-      success: true,
-      data: null,
+      if (requestData.idiomCategoryLanguages?.length) {
+        await IdiomCategoryLanguage.update(
+          { status: constants.STATUS_DELETED },
+          { where: { idiomCategoryId: data.id } },
+        );
+
+        await IdiomCategoryLanguage.bulkCreate(
+          requestData.idiomCategoryLanguages.map((idiomCategoryLanguage) => {
+            return {
+              idiomCategoryId: data.id,
+              languageId: idiomCategoryLanguage.languageId,
+              name: idiomCategoryLanguage.name,
+              domainId: user.domainId,
+              timezone: requestData.timezone,
+            };
+          }),
+          { transaction: transaction },
+        );
+      }
     });
+
+    await data.reload();
+
+    return response.status(200).json({ success: true, data: data });
+  } catch (e) {
+    console.log(e);
+    return response.status(500).json({ success: false, error: e.message });
+  }
+};
+
+export const categoryRemove = async (request: Request, response: Response) => {
+  try {
+    const user: any = request.user;
+    const requestData = request.body;
+
+    const data = await IdiomCategory.findOne({
+      where: {
+        domainId: user.domainId,
+        status: { [Sequelize.Op.ne]: constants.STATUS_DELETED },
+        id: requestData.id,
+      },
+    });
+
+    if (!data) {
+      return response
+        .status(400)
+        .json({ success: false, error: 'Record not found' });
+    }
+
+    await sequelize.transaction(async (transaction) => {
+      await IdiomCategory.update(
+        { status: constants.STATUS_DELETED },
+        {
+          where: { id: data.id },
+          transaction: transaction,
+        },
+      );
+
+      await IdiomCategoryLanguage.update(
+        { status: constants.STATUS_DELETED },
+        { where: { idiomCategoryId: data.id } },
+      );
+    });
+
+    await data.reload();
+
+    return response.status(200).json({ success: true, data: data });
   } catch (e) {
     console.log(e);
     return response.status(500).json({ success: false, error: e.message });

@@ -8,12 +8,11 @@ export const add = async (request: Request, response: Response) => {
   try {
     const requestData = request.body;
     const user: any = request.user;
-    const domainId = user.id;
 
     let adminExists = await Admin.findOne({
       where: {
         email: requestData.email,
-        domainId,
+        domainId: user.id,
         status: { [Sequelize.Op.ne]: 'DELETED' },
       },
     });
@@ -27,18 +26,18 @@ export const add = async (request: Request, response: Response) => {
 
     requestData.password = bcryptService.hashSync(requestData.password);
 
-    let admin = await Admin.create({ ...requestData, domainId });
+    requestData.domainId = user.id;
+    let admin = await Admin.create(requestData);
 
-    const token = jwtService.encode(admin.id);
     admin = admin.toJSON();
     delete admin.password;
 
     return response.status(200).json({
       success: true,
-      data: { admin, token },
+      data: admin,
     });
   } catch (e) {
-    console.error('Error:', e);
+    console.error(e);
     return response.status(500).json({ success: false, error: e.message });
   }
 };
@@ -46,30 +45,28 @@ export const add = async (request: Request, response: Response) => {
 export const list = async (request: Request, response: Response) => {
   try {
     const user: any = request.user;
-    const domainId = user.id;
 
     const admins = await Admin.findAll({
-      where: { domainId, status: { [Sequelize.Op.ne]: 'DELETED' } },
+      where: { domainId: user.id, status: { [Sequelize.Op.ne]: 'DELETED' } },
       attributes: { exclude: ['password'] },
     });
 
     return response.status(200).json({ success: true, data: admins });
   } catch (e) {
-    console.error('Error:', e);
+    console.error(e);
     return response.status(500).json({ success: false, error: e.message });
   }
 };
 
 export const get = async (request: Request, response: Response) => {
   try {
-    const { id } = request.body;
+    const requestData = request.body;
     const user: any = request.user;
-    const domainId = user.id;
 
     let admin = await Admin.findOne({
       where: {
-        id: id,
-        domainId,
+        id: requestData.id,
+        domainId: user.id,
         status: { [Sequelize.Op.ne]: 'DELETED' },
       },
       attributes: { exclude: ['password'] },
@@ -91,14 +88,14 @@ export const get = async (request: Request, response: Response) => {
 export const edit = async (request: Request, response: Response) => {
   try {
     const user: any = request.user;
-    const domainId = user.id;
+
     const requestData = request.body;
 
     if (requestData.email) {
       let emailExists = await Admin.findOne({
         where: {
           email: requestData.email,
-          domainId,
+          domainId: user.id,
           status: { [Sequelize.Op.ne]: 'DELETED' },
           id: { [Sequelize.Op.ne]: requestData.id },
         },
@@ -115,7 +112,7 @@ export const edit = async (request: Request, response: Response) => {
     let admin = await Admin.findOne({
       where: {
         id: requestData.id,
-        domainId,
+        domainId: user.id,
         status: { [Sequelize.Op.ne]: 'DELETED' },
       },
     });
@@ -138,7 +135,7 @@ export const edit = async (request: Request, response: Response) => {
       data: admin,
     });
   } catch (e) {
-    console.error('Error:', e);
+    console.error(e);
     return response.status(500).json({ success: false, error: e.message });
   }
 };
@@ -147,12 +144,11 @@ export const remove = async (request: Request, response: Response) => {
   try {
     const { id } = request.body;
     const user: any = request.user;
-    const domainId = user.id;
 
     let admin = await Admin.findOne({
       where: {
         id: id,
-        domainId,
+        domainId: user.id,
         status: { [Sequelize.Op.ne]: 'DELETED' },
       },
     });
@@ -167,7 +163,7 @@ export const remove = async (request: Request, response: Response) => {
 
     return response.status(200).json({ success: true, data: null });
   } catch (e) {
-    console.error('Error:', e);
+    console.error(e);
     return response.status(500).json({ success: false, error: e.message });
   }
 };

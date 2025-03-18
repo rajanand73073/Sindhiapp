@@ -71,7 +71,7 @@ app.use('*', (request, response) => {
 sequelize
   // .authenticate()
   // .sync({ alter: true })
-  .sync({ alter: false })
+  .sync({})
   .then(async () => {
     console.log('Database authenticated');
     association();

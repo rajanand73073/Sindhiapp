@@ -1,43 +1,43 @@
 import { Router } from 'express';
+const idiomRouter = Router();
 import validateRequestInput from '../../../services/joi';
 import * as controller from '../controller/idiom';
 import * as validator from '../validators/idiom';
 import passport = require('passport');
 
-const idiomRouter = Router();
-
 idiomRouter.post(
-  '/add',
-  validateRequestInput(validator.add),
+  '/category/list',
+  validateRequestInput(validator.categoryList),
   passport.authenticate('admin', { session: false }),
-  controller.add,
+  controller.categoryList,
 );
 
 idiomRouter.post(
-  '/list',
+  '/category/get',
+  validateRequestInput(validator.categoryGet),
   passport.authenticate('admin', { session: false }),
-  controller.list,
+  controller.categoryGet,
 );
 
 idiomRouter.post(
-  '/get',
-  validateRequestInput(validator.get),
+  '/category/add',
+  validateRequestInput(validator.categoryAdd),
   passport.authenticate('admin', { session: false }),
-  controller.get,
+  controller.categoryAdd,
 );
 
 idiomRouter.post(
-  '/edit',
-  validateRequestInput(validator.edit),
+  '/category/edit',
+  validateRequestInput(validator.categoryEdit),
   passport.authenticate('admin', { session: false }),
-  controller.edit,
+  controller.categoryEdit,
 );
 
 idiomRouter.post(
-  '/remove',
-  validateRequestInput(validator.remove),
+  '/category/remove',
+  validateRequestInput(validator.categoryRemove),
   passport.authenticate('admin', { session: false }),
-  controller.remove,
+  controller.categoryRemove,
 );
 
 export default idiomRouter;

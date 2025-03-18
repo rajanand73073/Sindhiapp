@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import * as Sequelize from 'sequelize';
 import * as bcryptService from '../../../services/bcrypt';
-const { Op } = Sequelize;
 import * as jwtService from '../../../services/jwt';
 import User from '../../../models/user';
 
@@ -46,7 +45,7 @@ export const register = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: { user, token },
+      data: { user: user, token },
     });
   } catch (error) {
     console.log('Error', error);
