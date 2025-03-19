@@ -9,6 +9,7 @@ interface UserAttributes {
   phone: string;
   status: string;
   domainId: string;
+  timezone: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -21,6 +22,7 @@ class User extends Model<UserAttributes> {
   public phone: string;
   public status: string;
   public domainId: string;
+  public timezone: string;
   public createdAt: Date;
   public updatedAt: Date;
 }
@@ -59,6 +61,9 @@ User.init(
         key: 'id',
       },
       allowNull: false,
+    },
+    timezone: {
+      type: DataTypes.STRING,
     },
     createdAt: {
       type: DataTypes.DATE,

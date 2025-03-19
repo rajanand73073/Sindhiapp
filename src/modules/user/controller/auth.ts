@@ -45,7 +45,7 @@ export const register = async (request: Request, response: Response) => {
 
     return response.status(200).json({
       success: true,
-      data: { user: user, token },
+      data: { token, user: user },
     });
   } catch (error) {
     console.log('Error', error);

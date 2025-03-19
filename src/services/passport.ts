@@ -56,7 +56,7 @@ export default {
           .then((u: any) => {
             if (u) {
               u = u.toJSON();
-              u.isSuperAdmin = true;
+              u.isDomain = true;
               done(null, u);
             } else done(null, false);
           })
@@ -80,7 +80,7 @@ export default {
           .then((u: any) => {
             if (u) {
               u = u.toJSON();
-              u.isSuperAdmin = true;
+              u.isAdmin = true;
               done(null, u);
             } else done(null, false);
           })
@@ -90,6 +90,7 @@ export default {
           });
       }),
     );
+
     passport.use(
       'user',
       new JwtStrategy(opts.jwt, (jwtPayload, done) => {
@@ -103,7 +104,7 @@ export default {
           .then((u: any) => {
             if (u) {
               u = u.toJSON();
-              u.isSuperAdmin = true;
+              u.isUser = true;
               done(null, u);
             } else done(null, false);
           })

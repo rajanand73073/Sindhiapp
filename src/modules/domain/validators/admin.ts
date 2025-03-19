@@ -8,7 +8,7 @@ export const add = {
 };
 
 export const edit = {
-  id: Joi.string().uuid().required(),
+  id: Joi.string().required(),
   email: Joi.string().email().allow(null),
   password: Joi.string().allow(null),
   username: Joi.string().allow(null),
@@ -16,9 +16,9 @@ export const edit = {
 };
 
 export const get = {
-  id: Joi.string().uuid().required(),
+  id: Joi.string().required(),
 };
 
 export const remove = {
-  id: Joi.string().uuid().required(),
+  id: Joi.string().required(),
 };

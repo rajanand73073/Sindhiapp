@@ -40,4 +40,39 @@ idiomRouter.post(
   controller.categoryRemove,
 );
 
+idiomRouter.post(
+  '/idiom/list',
+  validateRequestInput(validator.idiomList),
+  passport.authenticate('admin', { session: false }),
+  controller.idiomList,
+);
+
+idiomRouter.post(
+  '/idiom/get',
+  validateRequestInput(validator.idiomGet),
+  passport.authenticate('admin', { session: false }),
+  controller.idiomGet,
+);
+
+idiomRouter.post(
+  '/idiom/add',
+  validateRequestInput(validator.idiomAdd),
+  passport.authenticate('admin', { session: false }),
+  controller.idiomAdd,
+);
+
+idiomRouter.post(
+  '/idiom/edit',
+  validateRequestInput(validator.idiomEdit),
+  passport.authenticate('admin', { session: false }),
+  controller.idiomEdit,
+);
+
+idiomRouter.post(
+  '/idiom/remove',
+  validateRequestInput(validator.idiomRemove),
+  passport.authenticate('admin', { session: false }),
+  controller.idiomRemove,
+);
+
 export default idiomRouter;
