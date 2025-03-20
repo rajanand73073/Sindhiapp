@@ -59,7 +59,7 @@ app.use('/public', express.static(path.join(__dirname, '../src/', './public')));
 app.get('/test', (request, response) => {
   return response
     .status(200)
-    .json({ success: true, message: 'API is working fine' });
+    .json({ success: true, message: 'API is working' });
 });
 
 app.use('/api', router);
