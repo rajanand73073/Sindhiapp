@@ -5,7 +5,7 @@ import * as constants from '../../../utils/constant';
 import IdiomCategoryLanguage from '../../../models/idiomCategoryLanguage';
 import Media from '../../../models/media';
 import Idiom from '../../../models/idiom';
-import IdiomView from '../../../models/idiomVisit';
+import IdiomView from '../../../models/idiomView';
 import IdiomCategoryCompletion from '../../../models/idiomCategoryCompletion';
 
 export const categoryList = async (request: Request, response: Response) => {

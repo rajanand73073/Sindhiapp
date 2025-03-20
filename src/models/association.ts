@@ -5,8 +5,13 @@ import Domain from './domain';
 import IdiomCategory from './idiomCategory';
 import IdiomCategoryLanguage from './idiomCategoryLanguage';
 import Idiom from './idiom';
-import IdiomView from './idiomVisit';
+import IdiomView from './idiomView';
 import IdiomCategoryCompletion from './idiomCategoryCompletion';
+import ProverbCategory from './proverbCategory';
+import ProverbCategoryLanguage from './proverbCategoryLanguage';
+import Proverb from './proverb';
+import ProverbView from './proverbView';
+import ProverbCategoryCompletion from './proverbCategoryCompletion';
 
 const association = () => {
   try {
@@ -65,6 +70,57 @@ const association = () => {
     });
     IdiomCategoryCompletion.belongsTo(IdiomCategory, {
       foreignKey: 'idiomCategoryId',
+    });
+
+    ProverbCategory.hasMany(ProverbCategoryLanguage, {
+      foreignKey: 'proverbCategoryId',
+    });
+    ProverbCategoryLanguage.belongsTo(ProverbCategory, {
+      foreignKey: 'proverbCategoryId',
+    });
+
+    Media.hasOne(ProverbCategory, { foreignKey: 'mediaId' });
+    ProverbCategory.belongsTo(Media, { foreignKey: 'mediaId' });
+
+    ProverbCategory.hasMany(Proverb, { foreignKey: 'proverbCategoryId' });
+    Proverb.belongsTo(ProverbCategory, { foreignKey: 'proverbCategoryId' });
+
+    Media.hasOne(Proverb, {
+      foreignKey: 'proverbUsageMediaId',
+    });
+    Proverb.belongsTo(Media, {
+      foreignKey: 'proverbUsageMediaId',
+      as: 'proverbUsageMedia',
+    });
+
+    Media.hasOne(Proverb, {
+      foreignKey: 'proverbMeaningMediaId',
+    });
+    Proverb.belongsTo(Media, {
+      foreignKey: 'proverbMeaningMediaId',
+      as: 'proverbMeaningMedia',
+    });
+
+    Media.hasOne(Proverb, {
+      foreignKey: 'proverbMediaId',
+    });
+    Proverb.belongsTo(Media, {
+      foreignKey: 'proverbMediaId',
+      as: 'proverbMedia',
+    });
+
+    Proverb.hasMany(ProverbView, {
+      foreignKey: 'proverbId',
+    });
+    ProverbView.belongsTo(Proverb, {
+      foreignKey: 'proverbId',
+    });
+
+    ProverbCategory.hasMany(ProverbCategoryCompletion, {
+      foreignKey: 'proverbCategoryId',
+    });
+    ProverbCategoryCompletion.belongsTo(ProverbCategory, {
+      foreignKey: 'proverbCategoryId',
     });
   } catch (e) {
     throw e;
