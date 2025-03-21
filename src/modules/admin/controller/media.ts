@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
-import config from '../../../config/config';
 import Media from '../../../models/media';
+import * as awsService from '../../../services/aws';
 
 export const add = async (request: Request, response: Response) => {
   try {
@@ -15,8 +15,14 @@ export const add = async (request: Request, response: Response) => {
 
     const data = [];
     for (const file of files) {
+      const url = await awsService.uploadFileToS3(
+        file.path,
+        file.filename,
+        file.mimetype,
+        user.domainId,
+      );
       data.push({
-        url: `${config.BASE_URL}/uploads/${file.filename}`,
+        url: url,
         type: file.mimetype,
         createdBy: user.id,
         ownerId: user.id,

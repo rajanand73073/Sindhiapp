@@ -16,5 +16,9 @@ const config = {
   BASE_URL: process.env.BASE_URL,
   LOGS_ENABLE: process.env.LOGS_ENABLE,
   ENVIRONMENT: process.env.ENVIRONMENT,
+  AWS_S3_REGION: process.env.AWS_S3_REGION,
+  AWS_S3_ACCESS_KEY_ID: process.env.AWS_S3_ACCESS_KEY_ID,
+  AWS_S3_SECRET_ACCESS_KEY: process.env.AWS_S3_SECRET_ACCESS_KEY,
+  AWS_S3_BUCKET_NAME: process.env.AWS_S3_BUCKET_NAME,
 };
 export default config;

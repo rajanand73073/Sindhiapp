@@ -51,7 +51,7 @@ export const proverbAdd = {
   proverbUsageMediaId: Joi.string().required(),
   proverbMeaning: Joi.string().required(),
   proverbMeaningMediaId: Joi.string().required(),
-  proverb: Joi.string().required(),
+  proverb: Joi.string(),
   proverbMediaId: Joi.string().required(),
   priority: Joi.number().required(),
 };
