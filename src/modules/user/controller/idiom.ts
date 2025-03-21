@@ -7,6 +7,7 @@ import Media from '../../../models/media';
 import Idiom from '../../../models/idiom';
 import IdiomView from '../../../models/idiomView';
 import IdiomCategoryCompletion from '../../../models/idiomCategoryCompletion';
+import IdiomCompletion from '../../../models/idiomCompletion';
 
 export const categoryList = async (request: Request, response: Response) => {
   try {
@@ -281,9 +282,49 @@ export const idiomViewAdd = async (request: Request, response: Response) => {
       }),
     ]);
 
-    idiomCategoryCompletion.completionPercent =
-      (totalViewCount / totalCount) * 100;
+    idiomCategoryCompletion.completionPercent = (
+      (totalViewCount / totalCount) *
+      100
+    ).toString();
     await idiomCategoryCompletion.save();
+
+    let idiomCompletion = await IdiomCompletion.findOne({
+      where: {
+        userId: user.id,
+        domainId: user.domainId,
+      },
+    });
+    if (!idiomCompletion) {
+      idiomCompletion = await IdiomCompletion.create({
+        userId: user.id,
+        domainId: user.domainId,
+        timezone: requestData.timezone,
+      });
+    }
+
+    const [totalCountAll, totalViewCountAll] = await Promise.all([
+      Idiom.count({
+        where: {
+          status: constants.STATUS_ACTIVE,
+          domainId: user.domainId,
+        },
+      }),
+      IdiomView.count({
+        distinct: true,
+        col: 'idiomId',
+        where: {
+          status: constants.STATUS_ACTIVE,
+          userId: user.id,
+          domainId: user.domainId,
+        },
+      }),
+    ]);
+
+    idiomCompletion.completionPercent = (
+      (totalViewCountAll / totalCountAll) *
+      100
+    ).toString();
+    await idiomCompletion.save();
 
     return response.status(200).json({ success: true, data: idiomView });
   } catch (e) {

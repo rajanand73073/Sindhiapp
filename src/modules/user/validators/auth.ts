@@ -19,3 +19,5 @@ export const login = {
   }),
   password: Joi.string().required(),
 };
+
+export const profileGet = {};

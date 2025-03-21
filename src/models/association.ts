@@ -12,6 +12,7 @@ import ProverbCategoryLanguage from './proverbCategoryLanguage';
 import Proverb from './proverb';
 import ProverbView from './proverbView';
 import ProverbCategoryCompletion from './proverbCategoryCompletion';
+import Configuration from './configuration';
 
 const association = () => {
   try {
@@ -121,6 +122,14 @@ const association = () => {
     });
     ProverbCategoryCompletion.belongsTo(ProverbCategory, {
       foreignKey: 'proverbCategoryId',
+    });
+
+    Media.hasOne(Configuration, {
+      foreignKey: 'homeMediaId',
+    });
+    Configuration.belongsTo(Media, {
+      foreignKey: 'homeMediaId',
+      as: 'homeMedia',
     });
   } catch (e) {
     throw e;

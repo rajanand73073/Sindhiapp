@@ -6,7 +6,7 @@ interface IdiomCategoryCompletionAttributes {
   id: string;
   idiomCategoryId: string;
   userId: string;
-  completionPercent: number;
+  completionPercent: string;
   status: string;
   domainId: string;
   timezone: string;
@@ -18,7 +18,7 @@ class IdiomCategoryCompletion extends Model<IdiomCategoryCompletionAttributes> {
   public id: string;
   public idiomCategoryId: string;
   public userId: string;
-  public completionPercent: number;
+  public completionPercent: string;
   public status: string;
   public domainId: string;
   public timezone: string;

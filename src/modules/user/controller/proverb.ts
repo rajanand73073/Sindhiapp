@@ -7,6 +7,7 @@ import Media from '../../../models/media';
 import Proverb from '../../../models/proverb';
 import ProverbView from '../../../models/proverbView';
 import ProverbCategoryCompletion from '../../../models/proverbCategoryCompletion';
+import ProverbCompletion from '../../../models/proverbCompletion';
 
 export const categoryList = async (request: Request, response: Response) => {
   try {
@@ -281,9 +282,49 @@ export const proverbViewAdd = async (request: Request, response: Response) => {
       }),
     ]);
 
-    proverbCategoryCompletion.completionPercent =
-      (totalViewCount / totalCount) * 100;
+    proverbCategoryCompletion.completionPercent = (
+      (totalViewCount / totalCount) *
+      100
+    ).toString();
     await proverbCategoryCompletion.save();
+
+    let proverbCompletion = await ProverbCompletion.findOne({
+      where: {
+        userId: user.id,
+        domainId: user.domainId,
+      },
+    });
+    if (!proverbCompletion) {
+      proverbCompletion = await ProverbCompletion.create({
+        userId: user.id,
+        domainId: user.domainId,
+        timezone: requestData.timezone,
+      });
+    }
+
+    const [totalCountAll, totalViewCountAll] = await Promise.all([
+      Proverb.count({
+        where: {
+          status: constants.STATUS_ACTIVE,
+          domainId: user.domainId,
+        },
+      }),
+      ProverbView.count({
+        distinct: true,
+        col: 'proverbId',
+        where: {
+          status: constants.STATUS_ACTIVE,
+          userId: user.id,
+          domainId: user.domainId,
+        },
+      }),
+    ]);
+
+    proverbCompletion.completionPercent = (
+      (totalViewCountAll / totalCountAll) *
+      100
+    ).toString();
+    await proverbCompletion.save();
 
     return response.status(200).json({ success: true, data: proverbView });
   } catch (e) {

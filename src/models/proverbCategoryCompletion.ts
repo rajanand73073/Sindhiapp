@@ -6,7 +6,7 @@ interface ProverbCategoryCompletionAttributes {
   id: string;
   proverbCategoryId: string;
   userId: string;
-  completionPercent: number;
+  completionPercent: string;
   status: string;
   domainId: string;
   timezone: string;
@@ -18,7 +18,7 @@ class ProverbCategoryCompletion extends Model<ProverbCategoryCompletionAttribute
   public id: string;
   public proverbCategoryId: string;
   public userId: string;
-  public completionPercent: number;
+  public completionPercent: string;
   public status: string;
   public domainId: string;
   public timezone: string;

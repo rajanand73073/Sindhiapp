@@ -99,3 +99,13 @@ export const login = async (request: Request, response: Response) => {
     return response.status(500).json({ success: false, error: e.message });
   }
 };
+
+export const profileGet = async (request: Request, response: Response) => {
+  try {
+    const user: any = request.user;
+    return response.status(200).json({ success: true, data: user });
+  } catch (e) {
+    console.log(e);
+    return response.status(500).json({ success: false, error: e.message });
+  }
+};
