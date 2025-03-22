@@ -1,8 +1,8 @@
 import { Request, Response } from 'express';
-import * as Sequelize from 'sequelize';
 import * as bcryptService from '../../../services/bcrypt';
 import * as jwtService from '../../../services/jwt';
 import User from '../../../models/user';
+import * as constants from '../../../utils/constant';
 
 export const register = async (request: Request, response: Response) => {
   try {
@@ -60,9 +60,7 @@ export const login = async (request: Request, response: Response) => {
     const options: any = {
       where: {
         domainId: requestData.domainId,
-        status: {
-          [Sequelize.Op.ne]: 'DELETED',
-        },
+        status: constants.STATUS_ACTIVE,
       },
     };
 

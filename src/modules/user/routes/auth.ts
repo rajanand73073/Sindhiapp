@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import * as controller from '../controller/auth';
+import * as controller from '../controllers/auth';
 import * as validator from '../validators/auth';
 import validateRequestInput from '../../../services/joi';
 import passport = require('passport');

@@ -22,5 +22,4 @@ authRouter.post(
   controller.login,
 );
 
-
 export default authRouter;

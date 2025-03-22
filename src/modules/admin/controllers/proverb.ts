@@ -152,15 +152,17 @@ export const categoryEdit = async (request: Request, response: Response) => {
         );
 
         await ProverbCategoryLanguage.bulkCreate(
-          requestData.proverbCategoryLanguages.map((proverbCategoryLanguage) => {
-            return {
-              proverbCategoryId: data.id,
-              languageId: proverbCategoryLanguage.languageId,
-              name: proverbCategoryLanguage.name,
-              domainId: user.domainId,
-              timezone: requestData.timezone,
-            };
-          }),
+          requestData.proverbCategoryLanguages.map(
+            (proverbCategoryLanguage) => {
+              return {
+                proverbCategoryId: data.id,
+                languageId: proverbCategoryLanguage.languageId,
+                name: proverbCategoryLanguage.name,
+                domainId: user.domainId,
+                timezone: requestData.timezone,
+              };
+            },
+          ),
           { transaction: transaction },
         );
       }

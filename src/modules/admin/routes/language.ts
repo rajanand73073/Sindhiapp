@@ -1,7 +1,7 @@
 import { Router } from 'express';
 const languageRouter = Router();
 import validateRequestInput from '../../../services/joi';
-import * as controller from '../controller/language';
+import * as controller from '../controllers/language';
 import * as validator from '../validators/language';
 import passport = require('passport');
 

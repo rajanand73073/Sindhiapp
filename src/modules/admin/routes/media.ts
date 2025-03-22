@@ -1,6 +1,6 @@
 import { Router } from 'express';
 const mediaRouter = Router();
-import * as mediaController from '../controller/media';
+import * as mediaController from '../controllers/media';
 import passport = require('passport');
 import multer from '../../../services/multer';
 
