@@ -13,6 +13,8 @@ import Proverb from './proverb';
 import ProverbView from './proverbView';
 import ProverbCategoryCompletion from './proverbCategoryCompletion';
 import Configuration from './configuration';
+import Question from './question';
+import Option from './option';
 
 const association = () => {
   try {
@@ -130,6 +132,12 @@ const association = () => {
     Configuration.belongsTo(Media, {
       foreignKey: 'homeMediaId',
       as: 'homeMedia',
+    });
+
+    Question.hasMany(Option, { foreignKey: 'questionId', onDelete: 'CASCADE' });
+    Option.belongsTo(Question, {
+      foreignKey: 'questionId',
+      onDelete: 'CASCADE',
     });
   } catch (e) {
     throw e;
